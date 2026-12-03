@@ -658,7 +658,7 @@ function grade(kind,v){ var L=LIM[kind]; return v<=L[0]?0 : v<=L[1]?1 : v<=L[2]?
 function hh(iso){ return parseInt(iso.slice(11,13),10); }
 function renderWeather(){
   var c = cache.wx; if(!c || c.key!==locKey()){ return; }
-  var d = c.data, cur = d.current, dl = d.daily, hr = d.hourly;
+  var d = c.data, cur = withRadar(d.current), dl = d.daily, hr = d.hourly;
   var w = wmo(cur.weather_code);
   weatherScene.set(w[0] === '—' ? 'unknown' : w[1], cur.weather_code);
   // 지금 시각 기준으로 시간별 예보 시작 위치 찾기 (캐시가 오래됐어도 지나간 시간은 건너뜀)
@@ -1214,8 +1214,75 @@ async function loadNews(){
 /* 한 영역에서 오류가 나도 다른 영역은 계속 그려지도록 보호 */
 [['renderWeather',renderWeather],['renderDust',renderDust],['renderTips',renderTips],['renderFx',renderFx],['renderNews',renderNews]].forEach(function(p){ SAFE[p[0]] = function(a){ try{ return p[1](a); }catch(e){ if(window.console) console.warn(p[0], e); } }; });
 
+/* ================= 강수 레이더 (RainViewer 공개 레이더 합성영상) =================
+   기상청 실황은 한 시간에 한 번 바뀌어서, 그 사이에 시작된 비·눈을 놓친다.
+   5분마다 우리 동네 위의 레이더 반사도를 읽어, 실황이 '강수 없음'인데 비구름이 와 있으면 현재 날씨를 비·눈으로 바꿔 표시한다.
+   레이더는 비를 더하는 쪽으로만 쓴다(실황이 비인데 레이더가 비어 있다고 맑음으로 바꾸지는 않는다). */
+var RV_Z=7, RV_SIZE=256;
+var RV_COL='88ddee6cd1eb51c5e836bae51baee200a3e0009ad50091ca0088bf007fb40077aa0070a300699c006295005b8e0055880051800' +
+  '04e78004a70004768ffee00ffe000ffd200ffc500ffb700ffaa00ff9f00ff9500ff8b00ff8100ff4400f23600e62800d91b00cd0d00c10000a800008f00007600005d0000' +
+  'ffaaffff9fffff95ffff8bffff81ffff77ffff6cffff62ffff58ffff4effffffff00ff00';          // 15~64 dBZ 색상표, 끝의 두 색은 65·75 dBZ 이상
+function rvDbz(r,g,b,a){                 // 레이더 색 → 반사도(dBZ). 색상표는 RainViewer 'Universal Blue'
+  if(a<20) return -99;
+  if(a<250) return a<=100 ? -10+(a-20)/5.33 : 5+(a-100)/10;       // 15 dBZ 미만은 투명도로 구분된다
+  var best=0, bd=1e9;
+  for(var i=0;i*6<RV_COL.length;i++){
+    var c=parseInt(RV_COL.substr(i*6,6),16), dr=(c>>16)-r, dg=((c>>8)&255)-g, db=(c&255)-b, d=dr*dr+dg*dg+db*db;
+    if(d<bd){ bd=d; best=i; }
+  }
+  return best<50 ? 15+best : best===50 ? 65 : 75;
+}
+function blobImage(blob){
+  return new Promise(function(res,rej){
+    var u=URL.createObjectURL(blob), im=new Image();
+    im.onload=function(){ URL.revokeObjectURL(u); res(im); };
+    im.onerror=function(){ URL.revokeObjectURL(u); rej(new Error('img')); };
+    im.src=u;
+  });
+}
+async function loadRadar(){
+  var ok=false, key=locKey();
+  try{
+    var j=await get('https://api.rainviewer.com/public/weather-maps.json', false, {tries:2, timeout:8000});
+    var past=j&&j.radar&&j.radar.past; if(!past||!past.length||!j.host) throw new Error('shape');
+    var f=past[past.length-1], n=1<<RV_Z, lr=cfg.lat*Math.PI/180;
+    var xf=(cfg.lon+180)/360*n, yf=(1-Math.log(Math.tan(lr)+1/Math.cos(lr))/Math.PI)/2*n;
+    var tx=Math.floor(xf), ty=Math.floor(yf), px=Math.floor((xf-tx)*RV_SIZE), py=Math.floor((yf-ty)*RV_SIZE);
+    var ctl=new AbortController(), tm=setTimeout(function(){ ctl.abort(); }, 10000), r;
+    try{ r=await fetch(j.host+f.path+'/'+RV_SIZE+'/'+RV_Z+'/'+tx+'/'+ty+'/2/0_0.png', {signal:ctl.signal}); if(!r.ok) throw new Error('HTTP '+r.status); var blob=await r.blob(); }
+    finally{ clearTimeout(tm); }
+    var im=await blobImage(blob), cv=document.createElement('canvas'); cv.width=cv.height=RV_SIZE;
+    var g=cv.getContext('2d'); g.drawImage(im,0,0,RV_SIZE,RV_SIZE);
+    // 우리 동네를 중심으로 가로세로 약 5km(5×5칸)를 본다
+    var x0=Math.max(0,px-2), y0=Math.max(0,py-2), w=Math.min(RV_SIZE,px+3)-x0, h=Math.min(RV_SIZE,py+3)-y0, d=g.getImageData(x0,y0,w,h).data;
+    var all=[], center=-99;
+    for(var i=0;i<w*h;i++){ var v=rvDbz(d[i*4],d[i*4+1],d[i*4+2],d[i*4+3]); all.push(v); if(x0+i%w===px && y0+Math.floor(i/w)===py) center=v; }
+    var strong=all.filter(function(v){ return v>=15; }).sort(function(a,b){ return a-b; }), weak=all.filter(function(v){ return v>=5; });
+    var state='dry', dbz=center;        // 한두 칸짜리 잡음은 비로 보지 않는다
+    if((center>=15 && strong.length>=3) || strong.length>=all.length*0.4){ state='rain'; dbz=center>=15 ? center : strong[Math.floor(strong.length/2)]; }
+    else if(center>=5 || weak.length>=all.length*0.5){ state='weak'; }
+    put('rv', {t:f.time*1000, state:state, dbz:Math.round(dbz)}, key);
+    ok=true;
+  }catch(e){ ok=false; }
+  SAFE.renderWeather(); renderStatus();
+  return ok;
+}
+function radarNow(){          // 25분 이내의 레이더 영상만 믿는다
+  var c=cache.rv; if(!c || c.key!==locKey() || !c.data) return null;
+  return Date.now()-c.data.t < 25*60000 && Date.now()-c.data.t > -10*60000 ? c.data : null;
+}
+function withRadar(cur){      // 현재 날씨에 레이더를 반영한 사본
+  var r=radarNow(); if(!cur || !r || r.state==='dry') return cur;
+  var kind=wmo(cur.weather_code)[1]; if(WET[kind] || kind==='snow') return cur;        // 이미 비·눈이면 그대로
+  var t=cur.temperature_2m, code;
+  if(r.state==='rain') code = t<=0 ? (r.dbz>=30?73:71) : t<=2 ? 68 : (r.dbz>=41?65 : r.dbz>=30?63 : 61);
+  else { if(!(cur.relative_humidity_2m>=85)) return cur; code = t<=1 ? 152 : 150; }   // 약한 비구름은 습할 때만 '빗방울·눈날림'
+  var o={}; for(var k in cur) o[k]=cur[k];
+  o.weather_code=code; o.radar=true; return o;
+}
+
 /* ================= 갱신 일정 ================= */
-var EVERY = {wx:10*60000, fx:60*60000, news:20*60000}, nextAt = {wx:0, fx:0, news:0}, busy = {};
+var EVERY = {wx:10*60000, fx:60*60000, news:20*60000, rv:5*60000}, nextAt = {wx:0, fx:0, news:0, rv:0}, busy = {};
 function due(kind, fn){
   if(busy[kind] || Date.now()<nextAt[kind]) return;
   if(navigator.onLine===false){ return; }
@@ -1224,7 +1291,7 @@ function due(kind, fn){
       .catch(function(){ nextAt[kind] = Date.now()+60000; })
       .then(function(){ busy[kind]=false; });
 }
-function refresh(){ due('wx',loadWeather); due('fx',loadFx); due('news',loadNews); }
+function refresh(){ due('wx',loadWeather); due('fx',loadFx); due('news',loadNews); due('rv',loadRadar); }
 
 /* ================= 시계 · 상태 ================= */
 function clockText(d){ var h=d.getHours(), m=d.getMinutes(); return (h<12?'오전 ':'오후 ')+((h%12)||12)+':'+(m<10?'0':'')+m; }
@@ -1253,7 +1320,8 @@ function tick(){
 function renderStatus(){
   var c=cache.wx, el=$('upd');
   var srcName = c&&c.key===locKey() ? c.data.source : '';
-  $('src').textContent = '날씨 '+(srcName==='kma' ? '기상청' : srcName==='metno' ? 'MET Norway(예비)' : 'Open-Meteo'+(useKma()&&srcName?'(예비)':''))+' · 대기질 '+(airkData() ? '에어코리아('+cfg.station+')' : 'Open-Meteo'+(useAirk()?'(예비)':''))+' · 환율 '+(fxLive() ? '네이버' : '유럽중앙은행');
+  var radarOn = !!(srcName && withRadar(c.data.current).radar);
+  $('src').textContent = '날씨 '+(srcName==='kma' ? '기상청' : srcName==='metno' ? 'MET Norway(예비)' : 'Open-Meteo'+(useKma()&&srcName?'(예비)':''))+(radarOn?'+레이더':'')+' · 대기질 '+(airkData() ? '에어코리아('+cfg.station+')' : 'Open-Meteo'+(useAirk()?'(예비)':''))+' · 환율 '+(fxLive() ? '네이버' : '유럽중앙은행');
   showKmaMsg();
   if(!c || c.key!==locKey()){ el.textContent=''; return; }
   var stale = Date.now()-c.at > 35*60000;
@@ -1371,7 +1439,7 @@ $('s-save').addEventListener('click', function(){
   if(!cache.wx || cache.wx.key!==locKey()){ weatherScene.set('unknown'); $('stats').innerHTML='<div class="stat"><span>체감</span><b>–</b></div><div class="stat"><span>강수확률</span><b>–</b></div><div class="stat"><span>습도</span><b>–</b></div><div class="stat"><span>바람</span><b>–</b></div>'; $('weather-now').innerHTML='<div class="empty">날씨를 불러오는 중…</div>'; $('hourly').innerHTML=$('daily').innerHTML='<div class="forecast-empty">예보를 기다리는 중…</div>'; $('tips').innerHTML=''; tipCtx=null; }
   if(!cache.news || cache.news.key!==feedUrl()) $('news').innerHTML='<div class="empty">뉴스를 불러오는 중…</div>';
   if(mapOn){ mapOff(); syncMap(); }
-  nextAt.wx=0; nextAt.news=0; SAFE.renderDust(); SAFE.renderWeather(); SAFE.renderNews(); refresh();
+  nextAt.wx=0; nextAt.news=0; nextAt.rv=0; SAFE.renderDust(); SAFE.renderWeather(); SAFE.renderNews(); refresh();
 });
 
 /* ================= 새로고침: 화면을 아래로 당겼다 놓으면 최신 버전을 다시 받는다 ================= */
