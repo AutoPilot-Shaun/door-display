@@ -232,6 +232,9 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
 .vd-play[hidden]{display:none}
 .vd-bar{position:absolute;left:0;right:0;bottom:0;display:none;gap:.6rem;justify-content:center;flex-wrap:wrap;padding:2.4rem 1rem 1.1rem;background:linear-gradient(transparent,rgba(0,0,0,.72))}
 .vd-wrap.has.ctl .vd-bar{display:flex}
+.vd-wrap.full{position:fixed;inset:0;z-index:40;width:100vw;height:100vh;height:100dvh;border-radius:0}
+.vd-wrap.fill video{object-fit:cover}
+.vd-wrap.full .vd-bar{padding-bottom:calc(1.4rem + env(safe-area-inset-bottom))}
 </style>
 <link rel="stylesheet" href="food-pantry.css">
 </head>
@@ -258,7 +261,7 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
         <span class="vd-msg" id="vdmsg"></span>
       </div>
       <button type="button" class="vd-btn pri vd-play" id="vdplay" hidden>눌러서 재생</button>
-      <div class="vd-bar" id="vdbar"><button type="button" class="vd-btn" id="vdsound">소리 켜기</button><button type="button" class="vd-btn" id="vdchange">동영상 바꾸기</button><button type="button" class="vd-btn" id="vdremove">지우기</button></div>
+      <div class="vd-bar" id="vdbar"><button type="button" class="vd-btn pri" id="vdfull">전체화면</button><button type="button" class="vd-btn" id="vdfit">꽉 채우기</button><button type="button" class="vd-btn" id="vdsound">소리 켜기</button><button type="button" class="vd-btn" id="vdchange">동영상 바꾸기</button><button type="button" class="vd-btn" id="vdremove">지우기</button></div>
       <input type="file" id="vdfile" accept="video/*" hidden>
     </div>
   </section>
@@ -1216,7 +1219,7 @@ $('maptouch').addEventListener('click', function(){ setMapTouch(!mapTouchAt); la
 })();
 ['touchstart','pointerdown','keydown'].forEach(function(ev){ window.addEventListener(ev,function(){ lastTouch=Date.now(); },{passive:true}); });
 $('dots').addEventListener('click', function(){ go((page()+1)%PAGES); });
-window.addEventListener('keydown', function(e){ if($('sheet').classList.contains('open') || fdOpen()) return; if(e.key==='ArrowRight') go(Math.min(PAGES-1,page()+1)); if(e.key==='ArrowLeft') go(Math.max(0,page()-1)); });
+window.addEventListener('keydown', function(e){ if($('sheet').classList.contains('open') || fdOpen() || vdIsFull()) return; if(e.key==='ArrowRight') go(Math.min(PAGES-1,page()+1)); if(e.key==='ArrowLeft') go(Math.max(0,page()-1)); });
 window.addEventListener('resize', function(){ var p=page(); pager.scrollTo({left:p*pager.clientWidth}); });
 // 처음 열면 날씨 화면에서 시작한다(왼쪽에 먹거리, 오른쪽에 먼지 지도)
 var pagerTouched=false; pager.addEventListener('touchstart', function(){ pagerTouched=true; }, {passive:true});
@@ -1478,7 +1481,7 @@ function vdShow(rec){
   var v=$('vdplayer');
   if(vdUrl){ try{ URL.revokeObjectURL(vdUrl); }catch(e){} vdUrl=null; }
   $('vdplay').hidden=true;
-  if(!rec || !(rec.blob || rec.buf)){ v.removeAttribute('src'); try{ v.load(); }catch(e){} $('vdwrap').classList.remove('has','ctl'); return; }
+  if(!rec || !(rec.blob || rec.buf)){ vdFull(false); v.removeAttribute('src'); try{ v.load(); }catch(e){} $('vdwrap').classList.remove('has','ctl'); return; }
   try{ vdUrl=URL.createObjectURL(rec.blob || new Blob([rec.buf], {type:rec.type||'video/mp4'})); }catch(e){ return; }
   v.muted=true; $('vdsound').textContent='소리 켜기';
   v.src=vdUrl; $('vdwrap').classList.add('has'); syncVideo();
@@ -1487,7 +1490,7 @@ function syncVideo(){
   var v=$('vdplayer'); if(!vdUrl) return;
   if(page()===VIDEO_PAGE && !document.hidden){
     if(v.paused){ var p; try{ p=v.play(); }catch(e){} if(p && p['catch']) p['catch'](function(){ if(v.paused && page()===VIDEO_PAGE) $('vdplay').hidden=false; }); }
-  } else if(!v.paused) v.pause();
+  } else { if(!v.paused) v.pause(); if(vdIsFull() && page()!==VIDEO_PAGE) vdFull(false); }      // 뒤 화면이 바뀌었으면 전체화면도 끝낸다
 }
 function vdCtl(on){ clearTimeout(vdCtlTimer); $('vdwrap').classList.toggle('ctl', !!on); if(on) vdCtlTimer=setTimeout(function(){ vdCtl(false); }, 6000); else { vdRemoveArmed=0; $('vdremove').textContent='지우기'; $('vdremove').classList.remove('danger'); } }
 $('vdplayer').addEventListener('playing', function(){ $('vdplay').hidden=true; });
@@ -1515,6 +1518,21 @@ $('vdfile').addEventListener('change', function(){
     fr.readAsArrayBuffer(f);
   });
 });
+// 전체화면: 머리글·바닥글까지 덮도록 화면 전체에 띄운다(홈 화면 앱에서는 기기 화면 전체). 영상을 누르면 나오는 버튼으로 끝낸다
+var vdPref = store.get('door.video', {}) || {};
+function vdFit(){ $('vdwrap').classList.toggle('fill', !!vdPref.fill); $('vdfit').textContent = vdPref.fill ? '원본 비율' : '꽉 채우기'; }
+function vdIsFull(){ return $('vdwrap').classList.contains('full'); }
+function vdFull(on){
+  var w=$('vdwrap'); on=!!on; if(on===vdIsFull()) return;
+  if(on){ document.body.appendChild(w); w.classList.add('full'); }
+  else { w.classList.remove('full'); $('pvideo').appendChild(w); }
+  $('vdfull').textContent = on ? '전체화면 끝내기' : '전체화면';
+  syncVideo();                                   // 자리를 옮기면 재생이 멈추는 브라우저가 있어 다시 재생
+}
+$('vdfull').addEventListener('click', function(){ vdFull(!vdIsFull()); vdCtl(false); });
+$('vdfit').addEventListener('click', function(){ vdPref.fill=!vdPref.fill; store.set('door.video', vdPref); vdFit(); vdCtl(true); });
+window.addEventListener('keydown', function(e){ if(!vdIsFull()) return; if(e.key==='Escape'){ vdFull(false); vdCtl(false); } else if(/^Arrow|^Page|^Home$|^End$/.test(e.key)) e.preventDefault(); });      // 전체화면 중에는 뒤 화면이 키보드로 넘어가지 않게
+vdFit();
 vdGet(vdShow);
 
 /* ================= 설정 화면 ================= */
@@ -1602,7 +1620,7 @@ function hardReload(){
   var hide=function(){ ptr.classList.remove('drag'); ptr.style.transform=''; };
   window.addEventListener('touchstart', function(e){
     start=null; pulled=0;
-    if(reloading || e.touches.length!==1 || $('sheet').classList.contains('open') || fdOpen()) return;
+    if(reloading || e.touches.length!==1 || $('sheet').classList.contains('open') || fdOpen() || vdIsFull()) return;
     var fsc=e.target && e.target.closest ? e.target.closest('.fd-scroll') : null; if(fsc && fsc.scrollTop>0) return;      // 목록을 내려 본 상태에서는 당겨도 새로고침하지 않는다
     start={x:e.touches[0].clientX, y:e.touches[0].clientY, ok:null};
   }, {passive:true});
