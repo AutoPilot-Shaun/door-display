@@ -215,6 +215,23 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
 .btn{border:0;border-radius:.7rem;padding:.7rem 1.1rem;font-size:1.1rem;font-weight:600;background:var(--card2);white-space:nowrap}
 .btn.pri{background:var(--good);color:var(--on-pri)}
 .acts{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.3rem}
+/* ================= 동영상 화면 ================= */
+#pvideo{display:block;padding-bottom:.3rem}
+.vd-wrap{position:relative;width:100%;height:100%;border-radius:1rem;overflow:hidden;background:#000;display:grid;place-items:center;color:#eef1f3}
+.vd-wrap video{display:none;width:100%;height:100%;object-fit:contain;background:#000}
+.vd-wrap.has video{display:block}
+.vd-empty{display:grid;gap:.9rem;justify-items:center;text-align:center;max-width:27rem;padding:2rem;line-height:1.55}
+.vd-empty strong{font-size:1.5rem;font-weight:800}
+.vd-empty span{font-size:1.05rem;color:#c3cbd2}
+.vd-wrap.has .vd-empty{display:none}
+.vd-btn{font:inherit;font-size:1.05rem;font-weight:700;border:0;border-radius:.7rem;padding:.7rem 1.25rem;background:rgba(255,255,255,.2);color:#fff;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.vd-btn.pri{background:#fff;color:#111}
+.vd-btn.danger{background:#d9483b;color:#fff}
+.vd-msg{font-size:.95rem!important;color:#ffb4a8!important;min-height:1.4em}
+.vd-play{position:absolute;inset:0;margin:auto;width:max-content;height:max-content}
+.vd-play[hidden]{display:none}
+.vd-bar{position:absolute;left:0;right:0;bottom:0;display:none;gap:.6rem;justify-content:center;flex-wrap:wrap;padding:2.4rem 1rem 1.1rem;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.vd-wrap.has.ctl .vd-bar{display:flex}
 </style>
 <link rel="stylesheet" href="food-pantry.css">
 </head>
@@ -231,6 +248,20 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
 </header>
 
 <main class="pager" id="pager">
+  <section class="page" id="pvideo" aria-label="동영상">
+    <div class="vd-wrap" id="vdwrap">
+      <video id="vdplayer" loop muted playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
+      <div class="vd-empty" id="vdempty">
+        <strong>동영상이 아직 없습니다</strong>
+        <span>이 기기에 있는 동영상을 고르면 이 화면에서 끝없이 반복 재생됩니다. 동영상은 이 기기 안에만 저장되고 인터넷에 올라가지 않습니다.</span>
+        <button type="button" class="vd-btn pri" id="vdpick">동영상 고르기</button>
+        <span class="vd-msg" id="vdmsg"></span>
+      </div>
+      <button type="button" class="vd-btn pri vd-play" id="vdplay" hidden>눌러서 재생</button>
+      <div class="vd-bar" id="vdbar"><button type="button" class="vd-btn" id="vdsound">소리 켜기</button><button type="button" class="vd-btn" id="vdchange">동영상 바꾸기</button><button type="button" class="vd-btn" id="vdremove">지우기</button></div>
+      <input type="file" id="vdfile" accept="video/*" hidden>
+    </div>
+  </section>
   <section class="page" id="pfood" aria-labelledby="fdheading">
     <div class="fd-scroll" id="fdscroll">
       <div class="fd-hero"><div>
@@ -267,7 +298,7 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
 
 <footer>
   <div class="src" id="src">날씨·대기질 Open-Meteo</div>
-  <div class="dots" id="dots"><i></i><i class="on"></i><i></i><i></i></div>
+  <div class="dots" id="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div>
   <div class="upd" id="upd"></div>
 </footer>
 
@@ -353,7 +384,7 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
       <div class="row"><select id="s-dim"><option value="1">켜기 — 화면을 누르면 1분간 밝아짐</option><option value="0">끄기</option></select></div>
     </div>
     <div class="f">
-      <label>다른 화면에서 날씨 화면으로 자동 복귀</label>
+      <label>다른 화면에서 날씨 화면으로 자동 복귀(동영상 화면 제외)</label>
       <div class="row"><select id="s-back"><option value="0">안 함</option><option value="60">1분 뒤</option><option value="120">2분 뒤</option><option value="300">5분 뒤</option></select></div>
     </div>
     <div class="f"><label style="font-weight:400;opacity:.8">지금 비·눈 감지(5분마다): <a href="https://www.rainviewer.com/" target="_blank" rel="noopener" style="color:inherit">Weather data by RainViewer</a></label></div>
@@ -1136,7 +1167,7 @@ function tick(){
   var hNow=d.getHours(), night = cfg.dim && (hNow>=23 || hNow<6) && Date.now()>wakeUntil && !$('sheet').classList.contains('open');
   document.body.classList.toggle('dim', !!night);
   var idle = Date.now() - Math.max(lastTouch, mapTouchAt ? mapTouchAt+3*60000 : 0);        // 지도를 조작하는 동안에는 5분쯤 더 기다린다
-  if(cfg.back>0 && page()!==HOME && idle>cfg.back*1000) go(HOME);
+  if(cfg.back>0 && page()!==HOME && page()!==VIDEO_PAGE && idle>cfg.back*1000) go(HOME);      // 동영상 화면은 계속 틀어 두는 화면이라 자동 복귀하지 않는다
 }
 function renderStatus(){
   var c=cache.wx, el=$('upd');
@@ -1156,8 +1187,8 @@ function page(){ return Math.round(pager.scrollLeft/Math.max(1,pager.clientWidth
 function go(i){ pager.scrollTo({left:i*pager.clientWidth, behavior:'smooth'}); }
 function jump(i){ var sb=pager.style.scrollBehavior; pager.style.scrollBehavior='auto'; pager.scrollLeft=i*pager.clientWidth; pager.style.scrollBehavior=sb; }
 function syncDots(){ var p=page(); Array.prototype.forEach.call($('dots').children,function(el,i){ el.classList.toggle('on', i===p); }); }
-pager.addEventListener('scroll', function(){ syncDots(); syncMap(); }, {passive:true});
-var PAGES = 4, HOME = 1, MAP_PAGE = 2;      // 먹거리(0) ← 날씨(1) → 먼지 지도(2) → 환율·뉴스(3)
+pager.addEventListener('scroll', function(){ syncDots(); syncMap(); syncVideo(); }, {passive:true});
+var PAGES = 5, VIDEO_PAGE = 0, HOME = 2, MAP_PAGE = 3;      // 동영상(0) · 먹거리(1) ← 날씨(2) → 먼지 지도(3) → 환율·뉴스(4)
 /* 2쪽 지도: 그 화면을 보고 있을 때만 불러오고, 떠나면 20초 뒤 내려서 발열과 전력 소모를 줄인다 */
 var mapOn=false, mapTimer=null, mapTouchAt=0;
 function mapUrl(){ return 'https://earth.nullschool.net/#current/particulates/surface/level/overlay=pm2.5/orthographic='+(cfg.lon-360).toFixed(2)+','+cfg.lat.toFixed(2)+',6500/loc='+cfg.lon.toFixed(3)+','+cfg.lat.toFixed(3); }
@@ -1198,11 +1229,14 @@ $('dimmer').addEventListener('click', function(){ wakeUntil=Date.now()+60000; do
    목록은 이 기기(localStorage 'door.food')에만 저장된다. 사진은 저장소의 food-*.webp.
    경고 기준: 포장지 날짜(exp)가 있으면 그 날짜, 없으면 구입일 + 종류별 일반 권장 냉장 보관 기간 */
 var FD_PHOTOS = [
-  {k:'fridge',  name:'냉장실',          g:'냉장실', src:'food-fridge.webp',  w:820,  h:929},
-  {k:'door',    name:'냉장실 오른쪽 문', g:'냉장실', src:'food-door.webp',    w:820,  h:1918},
-  {k:'freezer', name:'냉동고 오른쪽 칸', g:'냉동고', src:'food-freezer.webp', w:820,  h:1151},
-  {k:'shelf',   name:'선반',            g:'선반',   src:'food-shelf.webp',   w:820,  h:2943},
-  {k:'living',  name:'거실',            g:'거실',   src:'food-living.webp',  w:1000, h:772}
+  {k:'fridge2',  name:'냉장실',  g:'냉장실', src:'food-fridge2.webp',  w:1100, h:995},
+  {k:'freezer2', name:'냉동고',  g:'냉동고', src:'food-freezer2.webp', w:1000, h:933},
+  {k:'shelf',    name:'선반',    g:'선반',   src:'food-shelf.webp',    w:820,  h:2943},
+  {k:'living',   name:'거실',    g:'거실',   src:'food-living.webp',   w:1000, h:772},
+  // 12월 5일 밤 새 사진으로 바꾸기 전의 사진. 옮기지 못한 품목이 계속 보이도록 남겨 두되, 새로 고를 때는 숨긴다
+  {k:'fridge',  old:true, name:'냉장실 (이전 사진)',          g:'냉장실', src:'food-fridge.webp',  w:820, h:929},
+  {k:'door',    old:true, name:'냉장실 오른쪽 문 (이전 사진)', g:'냉장실', src:'food-door.webp',    w:820, h:1918},
+  {k:'freezer', old:true, name:'냉동고 오른쪽 칸 (이전 사진)', g:'냉동고', src:'food-freezer.webp', w:820, h:1151}
 ];
 var FD_GROUPS = ['냉장실','냉동고','선반','거실','기타'];
 var FD_KINDS = {
@@ -1212,26 +1246,41 @@ var FD_KINDS = {
   none:   {label:'냉동·상온·음료 (경고 없음)'}
 };
 var FD_SEED = [
-  {id:'s01', name:'돼지갈비',     loc:'냉장실 중간 칸',               kind:'meat', bought:'2026-12-04', p:'fridge',  x:19, y:50,   r:15},
-  {id:'s02', name:'삼겹살',       loc:'냉장실 아래 칸',               kind:'meat', bought:'2026-11-25', p:'fridge',  x:48, y:67,   r:10},
-  {id:'s03', name:'치즈케익',     loc:'냉장실 맨 윗칸',               kind:'cake', bought:'2026-12-04', p:'fridge',  x:31, y:27,   r:16},
-  {id:'s14', name:'제육볶음',     loc:'냉장실 아래 칸',               kind:'cooked', p:'fridge', x:66, y:71,   r:11, since:2},
-  {id:'s04', name:'콜라',         loc:'냉장실 오른쪽 문 · 식탁 아래', kind:'none', p:'door',    x:69, y:72,   r:20},
-  {id:'s05', name:'버팔로윙',     loc:'냉동고 오른쪽 윗칸',           kind:'none', p:'freezer', x:30, y:54,   r:16},
-  {id:'s06', name:'딤섬',         loc:'냉동고 오른쪽 윗칸',           kind:'none', p:'freezer', x:66, y:62,   r:12},
-  {id:'s07', name:'타코야끼',     loc:'냉동고 오른쪽 윗칸',           kind:'none', p:'freezer', x:61, y:49,   r:9},
-  {id:'s08', name:'닭가슴살',     loc:'냉동고 오른쪽 아래 칸',        kind:'none', p:'freezer', x:55, y:87,   r:22},
-  {id:'s09', name:'라면',         loc:'선반 위',                      kind:'none', p:'shelf',   x:52, y:12,   r:28},
-  {id:'s10', name:'햇반',         loc:'선반 아래',                    kind:'none', p:'shelf',   x:66, y:79,   r:30},
-  {id:'s11', name:'포카리 스웨트', loc:'선반 아래',                    kind:'none', p:'shelf',   x:70, y:91.5, r:27},
-  {id:'s12', name:'쿠키',         loc:'거실',                         kind:'none', p:'living',  x:23, y:68,   r:16},
-  {id:'s13', name:'과자',         loc:'거실',                         kind:'none', p:'living',  x:50, y:40,   r:36}
+  {id:'s01', name:'돼지갈비',     loc:'냉장실 중간 칸',               kind:'meat',   bought:'2026-12-04', p:'fridge2',  x:13,   y:44,   r:8},
+  {id:'s02', name:'삼겹살',       loc:'냉장실 중간 칸',               kind:'meat',   bought:'2026-11-25', exp:'2026-12-08', p:'fridge2', x:27, y:40.5, r:5.5},
+  {id:'s03', name:'치즈케익',     loc:'냉장실 맨 윗칸',               kind:'cake',   bought:'2026-12-04', exp:'2026-12-07', p:'fridge2', x:22, y:23.5, r:12},
+  {id:'s14', name:'제육볶음',     loc:'냉장실 중간 칸',               kind:'cooked', p:'fridge2',  x:26,   y:45.5, r:5.5, since:2},
+  {id:'s04', name:'콜라',         loc:'냉장실 오른쪽 문 · 식탁 아래', kind:'none',   p:'fridge2',  x:91,   y:85,   r:10},
+  {id:'s15', name:'우유',         loc:'냉장실 중간 칸',               kind:'none',   exp:'2026-12-13', p:'fridge2', x:45.5, y:39, r:8},
+  {id:'s16', name:'엔요',         loc:'냉장실 중간 칸',               kind:'none',   exp:'2026-11-28', p:'fridge2', x:55.5, y:43, r:4.5},
+  {id:'s17', name:'머스타드',     loc:'냉장실 오른쪽 문',             kind:'none',   exp:'2026-09-27', p:'fridge2', x:95.5, y:45, r:7},
+  {id:'s05', name:'버팔로윙',     loc:'냉동고 오른쪽 윗칸',           kind:'none',   p:'freezer2', x:66,   y:47,   r:12},
+  {id:'s06', name:'딤섬',         loc:'냉동고 오른쪽 윗칸',           kind:'none',   p:'freezer2', x:85,   y:55,   r:9},
+  {id:'s07', name:'타코야끼',     loc:'냉동고 오른쪽 윗칸',           kind:'none',   p:'freezer2', x:78,   y:46,   r:5},
+  {id:'s08', name:'닭가슴살',     loc:'냉동고 오른쪽 아래 칸',        kind:'none',   p:'freezer2', x:72,   y:84,   r:16},
+  {id:'s18', name:'만두',         loc:'냉동실 오른쪽',                kind:'none',   exp:'2027-11-05', p:'freezer2', x:73, y:20, r:13},
+  {id:'s09', name:'라면',         loc:'선반 위',                      kind:'none',   p:'shelf',    x:52,   y:12,   r:28},
+  {id:'s10', name:'햇반',         loc:'선반 아래',                    kind:'none',   p:'shelf',    x:66,   y:79,   r:30},
+  {id:'s11', name:'포카리 스웨트', loc:'선반 아래',                    kind:'none',   p:'shelf',    x:70,   y:91.5, r:27},
+  {id:'s12', name:'쿠키',         loc:'거실',                         kind:'none',   p:'living',   x:23,   y:68,   r:16},
+  {id:'s13', name:'과자',         loc:'거실',                         kind:'none',   p:'living',   x:50,   y:40,   r:36},
+  {id:'s19', name:'컵라면',       loc:'식탁 뒤',                      kind:'none',   bought:'2026-12-05', p:''},
+  {id:'s20', name:'호빵',         loc:'식탁 뒤',                      kind:'none',   exp:'2026-12-09', p:''}
 ];
 var fdData = store.get('door.food', null);
-var FD_VER = 2;            // 기본 목록에 품목을 더할 때 올린다(since가 더 큰 것만 이미 저장된 목록에 덧붙임)
+var FD_VER = 3;            // 1→2: 제육볶음 덧붙임 · 2→3: 냉장실·냉동고 사진 교체(이름이 같은 품목의 표시 위치를 새 사진으로 옮김)
 if(!fdData || !Array.isArray(fdData.items)) fdData = {v:FD_VER, items:JSON.parse(JSON.stringify(FD_SEED))};
 else if(!(fdData.v>=FD_VER)){
-  FD_SEED.forEach(function(sd){ if((sd.since||1)>(fdData.v||1) && !fdData.items.some(function(x){ return x.id===sd.id; })) fdData.items.push(JSON.parse(JSON.stringify(sd))); });
+  var fdWas=fdData.v||1;
+  if(fdWas<2) FD_SEED.forEach(function(sd){ if(sd.since===2 && !fdData.items.some(function(x){ return x.id===sd.id; })) fdData.items.push(JSON.parse(JSON.stringify(sd))); });
+  if(fdWas<3) fdData.items.forEach(function(it){
+    if(!it || (it.p!=='fridge' && it.p!=='door' && it.p!=='freezer')) return;            // 이전 사진에 표시해 둔 것만
+    var nm=String(it.name||'').replace(/\s+/g,''), to=null;
+    FD_SEED.forEach(function(sd){ if(!to && sd.p && sd.name.replace(/\s+/g,'')===nm) to=sd; });
+    if(!to) return;                                                                        // 모르는 품목은 이전 사진 그대로 둔다
+    it.p=to.p; it.x=to.x; it.y=to.y; it.r=to.r;
+    if(nm==='제육볶음' && it.loc==='냉장실 아래 칸') it.loc='냉장실 중간 칸';              // 새 사진에서 중간 칸으로 옮겨져 있음
+  });
   fdData.v=FD_VER; store.set('door.food', fdData);
 }
 function fdSave(){ store.set('door.food', fdData); }
@@ -1352,7 +1401,7 @@ function fdView(){
 function fdEdit(){
   $('fdov').classList.add('edit');
   $('fdname').textContent=fdIsNew?'먹거리 추가':'먹거리 수정';
-  $('fd-p').innerHTML=FD_PHOTOS.map(function(p){ return '<option value="'+p.k+'">'+p.name+'</option>'; }).join('')+'<option value="">사진 없음</option>';
+  $('fd-p').innerHTML=FD_PHOTOS.filter(function(p){ return !p.old || p.k===fdCur.p; }).map(function(p){ return '<option value="'+p.k+'">'+p.name+'</option>'; }).join('')+'<option value="">사진 없음</option>';
   $('fd-kind').innerHTML=Object.keys(FD_KINDS).map(function(k){ return '<option value="'+k+'">'+FD_KINDS[k].label+'</option>'; }).join('');
   $('fd-name').value=fdCur.name; $('fd-loc').value=fdCur.loc||''; $('fd-p').value=fdPhoto(fdCur.p)?fdCur.p:''; $('fd-r').value=fdCur.r;
   $('fd-kind').value=FD_KINDS[fdCur.kind]?fdCur.kind:'none'; $('fd-bought').value=fdCur.bought||''; $('fd-exp').value=fdCur.exp||'';
@@ -1362,7 +1411,7 @@ function openFood(id){
   if(!fdOpen()) fdTrigger=document.activeElement;
   var it=null; fdData.items.forEach(function(x){ if(x.id===id) it=x; });
   fdIsNew=!it;
-  fdCur = it ? JSON.parse(JSON.stringify(it)) : {id:'u'+Date.now().toString(36), name:'', loc:'', kind:'none', bought:fdIso(), exp:'', p:'fridge', x:50, y:50, r:14};
+  fdCur = it ? JSON.parse(JSON.stringify(it)) : {id:'u'+Date.now().toString(36), name:'', loc:'', kind:'none', bought:fdIso(), exp:'', p:'fridge2', x:50, y:50, r:14};
   if(!(fdCur.r>0)) fdCur.r=14; if(!(fdCur.x>=0)) fdCur.x=50; if(!(fdCur.y>=0)) fdCur.y=50;
   $('fdov').classList.add('open');
   if(fdIsNew) fdEdit(); else fdView();
@@ -1417,6 +1466,56 @@ $('fdform').addEventListener('submit', function(e){
 setInterval(function(){ if(fdOpen() && Date.now()-lastTouch > ($('fdov').classList.contains('edit') ? 300000 : 90000)) closeFood(); }, 5000);
 // 사진은 한가할 때 미리 받아 둔다(눌렀을 때 바로 뜨도록)
 setTimeout(function(){ FD_PHOTOS.forEach(function(p){ try{ new Image().src=p.src; }catch(e){} }); }, 6000);
+
+/* ================= 동영상 화면 =================
+   맨 왼쪽 화면. 이 기기에서 고른 동영상을 IndexedDB('door-media')에만 저장해 반복 재생한다(서버에 올리지 않음).
+   그 화면을 보고 있을 때만 재생하고, 다른 화면에서는 멈춘다. */
+var vdUrl=null, vdCtlTimer=null, vdRemoveArmed=0;
+function vdDb(cb){ try{ var rq=indexedDB.open('door-media',1); rq.onupgradeneeded=function(){ rq.result.createObjectStore('kv'); }; rq.onsuccess=function(){ cb(rq.result); }; rq.onerror=function(){ cb(null); }; }catch(e){ cb(null); } }
+function vdGet(cb){ vdDb(function(db){ if(!db) return cb(null); try{ var r=db.transaction('kv').objectStore('kv').get('video'); r.onsuccess=function(){ cb(r.result||null); }; r.onerror=function(){ cb(null); }; }catch(e){ cb(null); } }); }
+function vdPut(val, cb){ vdDb(function(db){ if(!db) return cb(false); try{ var tx=db.transaction('kv','readwrite'); if(val) tx.objectStore('kv').put(val,'video'); else tx.objectStore('kv')['delete']('video'); tx.oncomplete=function(){ cb(true); }; tx.onerror=tx.onabort=function(){ cb(false); }; }catch(e){ cb(false); } }); }
+function vdShow(rec){
+  var v=$('vdplayer');
+  if(vdUrl){ try{ URL.revokeObjectURL(vdUrl); }catch(e){} vdUrl=null; }
+  $('vdplay').hidden=true;
+  if(!rec || !(rec.blob || rec.buf)){ v.removeAttribute('src'); try{ v.load(); }catch(e){} $('vdwrap').classList.remove('has','ctl'); return; }
+  try{ vdUrl=URL.createObjectURL(rec.blob || new Blob([rec.buf], {type:rec.type||'video/mp4'})); }catch(e){ return; }
+  v.muted=true; $('vdsound').textContent='소리 켜기';
+  v.src=vdUrl; $('vdwrap').classList.add('has'); syncVideo();
+}
+function syncVideo(){
+  var v=$('vdplayer'); if(!vdUrl) return;
+  if(page()===VIDEO_PAGE && !document.hidden){
+    if(v.paused){ var p; try{ p=v.play(); }catch(e){} if(p && p['catch']) p['catch'](function(){ if(v.paused && page()===VIDEO_PAGE) $('vdplay').hidden=false; }); }
+  } else if(!v.paused) v.pause();
+}
+function vdCtl(on){ clearTimeout(vdCtlTimer); $('vdwrap').classList.toggle('ctl', !!on); if(on) vdCtlTimer=setTimeout(function(){ vdCtl(false); }, 6000); else { vdRemoveArmed=0; $('vdremove').textContent='지우기'; $('vdremove').classList.remove('danger'); } }
+$('vdplayer').addEventListener('playing', function(){ $('vdplay').hidden=true; });
+$('vdplayer').addEventListener('error', function(){ if(vdUrl){ $('vdwrap').classList.remove('has'); $('vdmsg').textContent='이 동영상은 이 기기에서 재생할 수 없습니다. 다른 파일을 골라 주세요.'; } });
+$('vdplayer').addEventListener('click', function(){ vdCtl(!$('vdwrap').classList.contains('ctl')); });
+$('vdplay').addEventListener('click', function(){ try{ $('vdplayer').play(); }catch(e){} });
+$('vdpick').addEventListener('click', function(){ $('vdfile').click(); });
+$('vdchange').addEventListener('click', function(){ $('vdfile').click(); });
+$('vdsound').addEventListener('click', function(){ var v=$('vdplayer'); v.muted=!v.muted; this.textContent=v.muted?'소리 켜기':'소리 끄기'; vdCtl(true); });
+$('vdremove').addEventListener('click', function(){
+  if(Date.now()-vdRemoveArmed>5000){ vdRemoveArmed=Date.now(); this.textContent='한 번 더 누르면 지워집니다'; this.classList.add('danger'); vdCtl(true); return; }
+  vdPut(null, function(){ vdShow(null); vdCtl(false); $('vdmsg').textContent=''; });
+});
+$('vdfile').addEventListener('change', function(){
+  var f=this.files && this.files[0]; this.value=''; if(!f) return;
+  $('vdmsg').textContent='';
+  if(f.size>600*1024*1024){ $('vdmsg').textContent='파일이 너무 큽니다(600MB 이하만 가능).'; vdCtl(false); return; }
+  var rec={blob:f, type:f.type||'video/mp4', name:f.name||'', at:Date.now()};
+  vdPut(rec, function(ok){
+    if(ok){ vdShow(rec); vdCtl(false); return; }
+    // 일부 브라우저는 파일 객체를 그대로 저장하지 못한다 → 내용으로 바꿔 다시 저장
+    var fr=new FileReader();
+    fr.onload=function(){ var r2={buf:fr.result, type:rec.type, name:rec.name, at:rec.at}; vdPut(r2, function(ok2){ vdShow(r2); if(!ok2) $('vdmsg').textContent='저장 공간이 부족해 이번에만 재생됩니다.'; vdCtl(false); }); };
+    fr.onerror=function(){ $('vdmsg').textContent='동영상을 읽지 못했습니다.'; };
+    fr.readAsArrayBuffer(f);
+  });
+});
+vdGet(vdShow);
 
 /* ================= 설정 화면 ================= */
 function openSettings(){
@@ -1525,7 +1624,7 @@ function hardReload(){
 
 /* ================= 화면 꺼짐 방지(지원 기기) ================= */
 function keepAwake(){ try{ if(navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); }catch(e){} }
-document.addEventListener('visibilitychange', function(){ syncMap(); if(!document.hidden){ keepAwake(); lastMin=-1; tick(); } });
+document.addEventListener('visibilitychange', function(){ syncMap(); syncVideo(); if(!document.hidden){ keepAwake(); lastMin=-1; tick(); } });
 window.addEventListener('online', function(){ nextAt.wx=0; nextAt.fx=0; nextAt.news=0; refresh(); });
 window.addEventListener('pointerdown', keepAwake, {once:true});
 
