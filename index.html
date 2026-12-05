@@ -1493,6 +1493,7 @@ var FD_SEED = [
   {id:'s01', name:'돼지갈비',     loc:'냉장실 중간 칸',               kind:'meat', bought:'2026-12-04', p:'fridge',  x:19, y:50,   r:15},
   {id:'s02', name:'삼겹살',       loc:'냉장실 아래 칸',               kind:'meat', bought:'2026-11-25', p:'fridge',  x:48, y:67,   r:10},
   {id:'s03', name:'치즈케익',     loc:'냉장실 맨 윗칸',               kind:'cake', bought:'2026-12-04', p:'fridge',  x:31, y:27,   r:16},
+  {id:'s14', name:'제육볶음',     loc:'냉장실 아래 칸',               kind:'cooked', p:'fridge', x:66, y:71,   r:11, since:2},
   {id:'s04', name:'콜라',         loc:'냉장실 오른쪽 문 · 식탁 아래', kind:'none', p:'door',    x:69, y:72,   r:20},
   {id:'s05', name:'버팔로윙',     loc:'냉동고 오른쪽 윗칸',           kind:'none', p:'freezer', x:30, y:54,   r:16},
   {id:'s06', name:'딤섬',         loc:'냉동고 오른쪽 윗칸',           kind:'none', p:'freezer', x:66, y:62,   r:12},
@@ -1505,7 +1506,12 @@ var FD_SEED = [
   {id:'s13', name:'과자',         loc:'거실',                         kind:'none', p:'living',  x:50, y:40,   r:36}
 ];
 var fdData = store.get('door.food', null);
-if(!fdData || !Array.isArray(fdData.items)) fdData = {v:1, items:JSON.parse(JSON.stringify(FD_SEED))};
+var FD_VER = 2;            // 기본 목록에 품목을 더할 때 올린다(since가 더 큰 것만 이미 저장된 목록에 덧붙임)
+if(!fdData || !Array.isArray(fdData.items)) fdData = {v:FD_VER, items:JSON.parse(JSON.stringify(FD_SEED))};
+else if(!(fdData.v>=FD_VER)){
+  FD_SEED.forEach(function(sd){ if((sd.since||1)>(fdData.v||1) && !fdData.items.some(function(x){ return x.id===sd.id; })) fdData.items.push(JSON.parse(JSON.stringify(sd))); });
+  fdData.v=FD_VER; store.set('door.food', fdData);
+}
 function fdSave(){ store.set('door.food', fdData); }
 function fdPhoto(k){ for(var i=0;i<FD_PHOTOS.length;i++) if(FD_PHOTOS[i].k===k) return FD_PHOTOS[i]; return null; }
 function fdDay(s){ var m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||''); return m ? Date.UTC(+m[1],+m[2]-1,+m[3])/86400000 : null; }
