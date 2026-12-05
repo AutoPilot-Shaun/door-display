@@ -215,73 +215,8 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
 .btn{border:0;border-radius:.7rem;padding:.7rem 1.1rem;font-size:1.1rem;font-weight:600;background:var(--card2);white-space:nowrap}
 .btn.pri{background:var(--good);color:var(--on-pri)}
 .acts{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.3rem}
-/* ================= 우리 집 먹거리 ================= */
-#pfood{grid-template-rows:auto minmax(0,1fr);gap:.2rem}
-.fd-h{align-items:center!important;margin-bottom:.5rem!important}
-.fd-h>span{display:flex;align-items:center;gap:.8rem}
-.fd-h .btn{font-size:1rem;padding:.5rem .9rem;color:var(--text)}
-.fd-scroll{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;min-height:0;padding:0 .1rem .4rem;scrollbar-width:none}
-.fd-scroll::-webkit-scrollbar{display:none}
-.fd-sec{margin-bottom:.7rem}
-.fd-sec>h3{font-size:1.02rem;font-weight:700;color:var(--sub);margin:0 .3rem .35rem;display:flex;align-items:center;gap:.4rem}
-.fd-sec>h3 svg{width:1.25rem;height:1.25rem;flex:none}
-.fd-sec.alert>h3{color:var(--worst);font-size:1.15rem}
-.fd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem}
-.fd-item{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:.6rem;row-gap:.12rem;text-align:left;font:inherit;color:var(--text);background:var(--card);border:2px solid transparent;border-radius:var(--fd-r,1rem);padding:.58rem 1rem;min-height:3.85rem;box-shadow:var(--shadow);cursor:pointer}
-.fd-item:active{opacity:.75}
-.fd-name{font-size:1.3rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fd-loc{grid-column:1/-1;font-size:.98rem;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fd-meta{grid-column:1/-1;font-size:.9rem;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fd-badge{font-size:.95rem;font-weight:700;border-radius:999px;padding:.2rem .7rem;white-space:nowrap;color:var(--on-pri)}
-.fd-item.lvl1{border-color:var(--bad)} .fd-item.lvl1 .fd-badge{background:var(--bad)} .fd-item.lvl1 .fd-meta{color:var(--bad);font-weight:600}
-.fd-item.lvl2{border-color:var(--worst)} .fd-item.lvl2 .fd-badge{background:var(--worst)} .fd-item.lvl2 .fd-meta{color:var(--worst);font-weight:600}
-.fd-sec.alert .fd-item{min-height:5.2rem} .fd-sec.alert .fd-name{font-size:1.5rem}
-.fd-empty{color:var(--faint);font-size:1.1rem;padding:2rem .4rem}
-.fd-foot{font-size:.85rem;color:var(--faint);padding:.1rem .3rem 0;line-height:1.45}
-
-.fd-ov{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;place-items:center;z-index:60}
-.fd-ov.open{display:grid}
-.fd-panel{position:relative;background:var(--card);color:var(--text);border-radius:1.4rem;padding:1.1rem;width:min(92vw,40rem);max-height:95vh;overflow:auto;display:flex;flex-direction:column;gap:.9rem;-webkit-user-select:auto;user-select:auto}
-.fd-colA,.fd-colB{min-width:0;display:flex;flex-direction:column;gap:.7rem}
-.fd-frame{position:relative;overflow:auto;-webkit-overflow-scrolling:touch;border-radius:.9rem;background:#111;max-height:calc(100vh - 21rem)}
-.fd-ov.edit .fd-frame{max-height:calc(100vh - 41rem);min-height:9rem}
-.fd-photo{position:relative;width:100%;overflow:hidden}
-.fd-photo img{display:block;width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
-.fd-mark{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:.34rem solid #ffd21a;box-shadow:0 0 0 .16rem rgba(0,0,0,.7),inset 0 0 0 .16rem rgba(0,0,0,.7),0 0 0 100vmax rgba(0,0,0,.2);pointer-events:none;animation:fdpulse 1.6s ease-in-out infinite}
-@keyframes fdpulse{0%,100%{border-color:#ffd21a}50%{border-color:#ff5a36}}
-@media (prefers-reduced-motion:reduce){.fd-mark{animation:none}}
-.fd-nophoto{display:none;padding:2.2rem 1rem;text-align:center;color:#c9d0d8;font-size:1.05rem;line-height:1.5}
-.fd-frame.none .fd-photo{display:none} .fd-frame.none .fd-nophoto{display:block}
-.fd-frame .fd-tip{position:sticky;left:0;bottom:0;display:none;background:rgba(0,0,0,.66);color:#fff;font-size:.95rem;padding:.4rem .8rem;text-align:center}
-.fd-ov.edit .fd-frame:not(.none) .fd-tip{display:block}
-.fd-title{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;padding:0 .2rem}
-.fd-title b{font-size:1.7rem;font-weight:800}
-.fd-title span{font-size:1.15rem;color:var(--sub)}
-.fd-st{font-size:1.05rem;color:var(--sub);padding:0 .2rem;line-height:1.5}
-.fd-st.lvl1{color:var(--bad);font-weight:700} .fd-st.lvl2{color:var(--worst);font-weight:700}
-.fd-form{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem .7rem}
-.fd-ov.edit .fd-form{display:grid} .fd-ov.edit .fd-title,.fd-ov.edit .fd-st{display:none}
-.fd-form label{display:flex;flex-direction:column;gap:.25rem;font-size:.9rem;color:var(--sub);font-weight:600;min-width:0}
-.fd-form label.wide{grid-column:1/-1}
-.fd-form input,.fd-form select{width:100%;min-width:0;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:.7rem;padding:.55rem .7rem;font:inherit;font-size:1.08rem;font-weight:500;-webkit-appearance:none;appearance:none;min-height:2.6rem}
-.fd-form input[type=range]{padding:0;border:0;background:none;-webkit-appearance:auto;appearance:auto;min-height:2rem}
-.fd-form small{font-weight:400;color:var(--faint);font-size:.82rem;line-height:1.35}
-.fd-acts{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-end}
-.fd-acts .btn{color:var(--text)} .fd-acts .btn.pri{color:var(--on-pri)}
-.fd-acts .grow{margin-right:auto}
-.fd-acts .btn.danger{background:var(--worst);color:var(--on-pri)}
-.fd-ov:not(.edit) .only-edit,.fd-ov.edit .only-view{display:none}
-@media (orientation:landscape){
-  #fdlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.1rem;align-content:start}
-  #fdlist .fd-sec.alert,#fdlist .fd-foot,#fdlist .fd-empty{grid-column:1/-1}
-  .fd-sec.alert .fd-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.1rem}
-  .fd-sec:not(.alert) .fd-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .fd-panel{flex-direction:row;width:min(94vw,66rem);align-items:stretch}
-  .fd-colA{flex:1.05} .fd-colB{flex:1;justify-content:center}
-  .fd-frame,.fd-ov.edit .fd-frame{max-height:calc(100vh - 7rem)}
-}
-#pfood{--fd-r:1.1rem}
 </style>
+<link rel="stylesheet" href="food-pantry.css">
 </head>
 <body>
 
@@ -296,16 +231,23 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
 </header>
 
 <main class="pager" id="pager">
+  <section class="page" id="pfood" aria-labelledby="fdheading">
+    <div class="fd-scroll" id="fdscroll">
+      <div class="fd-hero"><div>
+        <h2 id="fdheading">우리 집 먹거리</h2>
+        <p id="fdnote"></p>
+        <button class="fd-action" id="fdadd" type="button"><svg aria-hidden="true" class="fd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>먹거리 추가</button>
+      </div></div>
+      <div class="fd-filters" id="fdfilters" role="group" aria-label="보관 장소별 보기"></div>
+      <div id="fdlist"></div>
+    </div>
+  </section>
   <section class="page" id="p1">
     <div class="card hero" id="hero"><div class="empty">날씨를 불러오는 중…</div></div>
     <div class="tips" id="tips"></div>
     <div class="dust" id="dust"></div>
     <div class="card hourly" id="hourly"></div>
     <div class="card daily" id="daily"></div>
-  </section>
-  <section class="page" id="pfood">
-    <div class="sec-h fd-h"><h2>우리 집 먹거리</h2><span><span id="fdnote"></span><button class="btn" id="fdadd" type="button">+ 추가</button></span></div>
-    <div class="fd-scroll" id="fdlist"></div>
   </section>
   <section class="page" id="pmap">
     <div class="card mapcard" id="mapcard"><iframe id="mapframe" title="초미세먼지 흐름 지도" src="about:blank" sandbox="allow-scripts allow-same-origin"></iframe><div class="maphold">지도를 불러오는 중…</div><div class="mapshield" id="mapshield"></div></div>
@@ -325,34 +267,45 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
 
 <footer>
   <div class="src" id="src">날씨·대기질 Open-Meteo</div>
-  <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="dots" id="dots"><i></i><i class="on"></i><i></i><i></i></div>
   <div class="upd" id="upd"></div>
 </footer>
 
-<div class="fd-ov" id="fdov">
+<div class="fd-ov" id="fdov" role="dialog" aria-modal="true" aria-labelledby="fdname">
   <div class="fd-panel">
-    <div class="fd-colA">
-      <div class="fd-frame" id="fdframe"><div class="fd-photo" id="fdphoto"><img id="fdimg" alt=""><i class="fd-mark" id="fdmark"></i></div><div class="fd-nophoto" id="fdnophoto">이 위치는 사진이 없습니다</div><div class="fd-tip">사진을 누르면 표시가 그 자리로 옮겨집니다</div></div>
+    <div class="fd-ov-head">
+      <h2 id="fdname"></h2>
+      <button type="button" class="fd-x" id="fdclose" aria-label="닫기"><svg class="fd-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
-    <div class="fd-colB">
-      <div class="fd-title"><b id="fdname"></b><span id="fdloc"></span></div>
-      <div class="fd-st" id="fdst"></div>
-      <form class="fd-form" id="fdform" autocomplete="off">
-        <label class="wide">이름<input type="text" id="fd-name" maxlength="30"></label>
-        <label class="wide">위치 설명<input type="text" id="fd-loc" maxlength="40" placeholder="예: 냉장실 중간 칸"></label>
-        <label>사진<select id="fd-p"></select></label>
-        <label>표시 크기<input type="range" id="fd-r" min="5" max="40" step="1"></label>
-        <label>종류<select id="fd-kind"></select></label>
-        <label>구입일<input type="date" id="fd-bought"></label>
-        <label class="wide">포장지의 소비기한·유통기한 <input type="date" id="fd-exp"><small>적어 두면 이 날짜를 기준으로 경고합니다. 비워 두면 구입일과 종류로 어림합니다.</small></label>
-      </form>
-      <div class="fd-acts">
-        <button class="btn grow only-view" id="fdeat" type="button">다 먹었어요</button>
-        <button class="btn only-view" id="fdedit" type="button">수정</button>
-        <button class="btn pri only-view" id="fdclose" type="button">닫기</button>
-        <button class="btn only-edit" id="fdcancel" type="button">취소</button>
-        <button class="btn pri only-edit" id="fdsave" type="button">저장</button>
+    <div class="fd-panel-body">
+      <section class="fd-colA">
+        <h3 class="fd-subhead">보관 위치 사진</h3>
+        <div class="fd-frame" id="fdframe"><div class="fd-photo" id="fdphoto"><img id="fdimg" alt=""><i class="fd-mark" id="fdmark"></i></div><div class="fd-nophoto" id="fdnophoto">등록된 사진이 없습니다.</div></div>
+        <p class="fd-tip">사진에서 먹거리가 있는 곳을 누르면 원이 이동합니다.</p>
+      </section>
+      <div class="fd-colB">
+        <section class="only-view">
+          <h3 class="fd-subhead">보관 정보</h3>
+          <div class="fd-detail"><dl><div><dt>보관 위치</dt><dd id="fdloc"></dd></div><div><dt>구입일</dt><dd id="fdbuytext"></dd></div><div><dt>포장지에 적힌 기한</dt><dd id="fdexptext"></dd></div></dl></div>
+          <p class="fd-st" id="fdst"></p>
+        </section>
+        <form class="fd-form" id="fdform" autocomplete="off">
+          <label class="wide">먹거리 이름<input type="text" id="fd-name" maxlength="30" required></label>
+          <label class="wide">보관 위치<input type="text" id="fd-loc" maxlength="40" placeholder="예: 냉장실 중간 칸"></label>
+          <label>위치 사진<select id="fd-p"></select></label>
+          <label>표시 원 크기<input type="range" id="fd-r" min="5" max="40" step="1"></label>
+          <label class="wide">먹거리 종류<select id="fd-kind"></select></label>
+          <label>구입일<input type="date" id="fd-bought"></label>
+          <label>포장지에 적힌 기한<input type="date" id="fd-exp" aria-describedby="fd-exp-help"></label>
+          <p class="fd-form-hint" id="fd-exp-help">소비기한이나 유통기한을 입력하면 그 날짜를 기준으로 알려드립니다.</p>
+        </form>
       </div>
+    </div>
+    <div class="fd-acts">
+      <button class="fd-action only-view" id="fdeat" type="button">다 먹었어요</button>
+      <button class="fd-action primary only-view" id="fdedit" type="button">수정</button>
+      <button class="fd-action only-edit" id="fdcancel" type="button">취소</button>
+      <button class="fd-action primary only-edit" id="fdsave" type="submit" form="fdform">저장</button>
     </div>
   </div>
 </div>
@@ -1183,7 +1136,7 @@ function tick(){
   var hNow=d.getHours(), night = cfg.dim && (hNow>=23 || hNow<6) && Date.now()>wakeUntil && !$('sheet').classList.contains('open');
   document.body.classList.toggle('dim', !!night);
   var idle = Date.now() - Math.max(lastTouch, mapTouchAt ? mapTouchAt+3*60000 : 0);        // 지도를 조작하는 동안에는 5분쯤 더 기다린다
-  if(cfg.back>0 && page()!==0 && idle>cfg.back*1000) go(0);
+  if(cfg.back>0 && page()!==HOME && idle>cfg.back*1000) go(HOME);
 }
 function renderStatus(){
   var c=cache.wx, el=$('upd');
@@ -1201,9 +1154,10 @@ function renderStatus(){
 var pager=$('pager'), lastTouch=Date.now();
 function page(){ return Math.round(pager.scrollLeft/Math.max(1,pager.clientWidth)); }
 function go(i){ pager.scrollTo({left:i*pager.clientWidth, behavior:'smooth'}); }
+function jump(i){ var sb=pager.style.scrollBehavior; pager.style.scrollBehavior='auto'; pager.scrollLeft=i*pager.clientWidth; pager.style.scrollBehavior=sb; }
 function syncDots(){ var p=page(); Array.prototype.forEach.call($('dots').children,function(el,i){ el.classList.toggle('on', i===p); }); }
 pager.addEventListener('scroll', function(){ syncDots(); syncMap(); }, {passive:true});
-var PAGES = 4, MAP_PAGE = 2;
+var PAGES = 4, HOME = 1, MAP_PAGE = 2;      // 먹거리(0) ← 날씨(1) → 먼지 지도(2) → 환율·뉴스(3)
 /* 2쪽 지도: 그 화면을 보고 있을 때만 불러오고, 떠나면 20초 뒤 내려서 발열과 전력 소모를 줄인다 */
 var mapOn=false, mapTimer=null, mapTouchAt=0;
 function mapUrl(){ return 'https://earth.nullschool.net/#current/particulates/surface/level/overlay=pm2.5/orthographic='+(cfg.lon-360).toFixed(2)+','+cfg.lat.toFixed(2)+',6500/loc='+cfg.lon.toFixed(3)+','+cfg.lat.toFixed(3); }
@@ -1233,6 +1187,11 @@ $('maptouch').addEventListener('click', function(){ setMapTouch(!mapTouchAt); la
 $('dots').addEventListener('click', function(){ go((page()+1)%PAGES); });
 window.addEventListener('keydown', function(e){ if($('sheet').classList.contains('open') || fdOpen()) return; if(e.key==='ArrowRight') go(Math.min(PAGES-1,page()+1)); if(e.key==='ArrowLeft') go(Math.max(0,page()-1)); });
 window.addEventListener('resize', function(){ var p=page(); pager.scrollTo({left:p*pager.clientWidth}); });
+// 처음 열면 날씨 화면에서 시작한다(왼쪽에 먹거리, 오른쪽에 먼지 지도)
+var pagerTouched=false; pager.addEventListener('touchstart', function(){ pagerTouched=true; }, {passive:true});
+jump(HOME); syncDots();
+requestAnimationFrame(function(){ if(!pagerTouched && page()!==HOME){ jump(HOME); syncDots(); } });
+window.addEventListener('pageshow', function(){ if(!pagerTouched && page()!==HOME){ jump(HOME); syncDots(); } });
 $('dimmer').addEventListener('click', function(){ wakeUntil=Date.now()+60000; document.body.classList.remove('dim'); });
 
 /* ================= 우리 집 먹거리 =================
@@ -1299,32 +1258,76 @@ function fdStatus(it){
   return {lvl:0, sort:999, badge:'', meta:buy};
 }
 var fdRenderedDay=null;
-function fdCard(it, st){
-  return '<button type="button" class="fd-item'+(st.lvl?' lvl'+st.lvl:'')+'" data-id="'+esc(it.id)+'"><span class="fd-name">'+esc(it.name)+'</span>'
-    +(st.badge?'<span class="fd-badge">'+esc(st.badge)+'</span>':'<span></span>')
-    +'<span class="fd-loc">'+esc(it.loc||'')+'</span>'+(st.meta?'<span class="fd-meta">'+esc(st.meta)+'</span>':'')+'</button>';
+var fdFilter='전체';
+var fdIcons={
+  '냉장실':'<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M5 10h14M8 6v2m0 5v3"/>',
+  '냉동고':'<path d="M12 2v20M3.4 7l17.2 10M3.4 17 20.6 7M9 4l3 2 3-2M9 20l3-2 3 2M4 10l.4-3.1L7.5 6M16.5 18l3.1-.9L20 14M4 14l.4 3.1 3.1.9M16.5 6l3.1.9L20 10"/>',
+  '선반':'<path d="M3 4v17m18-17v17M3 11h18M3 19h18M6 7h4v4H6zm7-2h4v6h-4zM7 14h7v5H7z"/>',
+  '거실':'<path d="M4 12V9a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v3M3 11a2 2 0 0 1 3 2v2h12v-2a2 2 0 0 1 4 0v5H2v-5a2 2 0 0 1 1-2zM5 18v2m14-2v2"/>',
+  '기타':'<path d="m3 7 9-4 9 4v11l-9 4-9-4zM3 7l9 4 9-4m-9 4v11"/>',
+  time:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/>',
+  next:'<path d="m9 5 7 7-7 7"/>'
+};
+function fdIcon(name,cls){
+  return '<svg aria-hidden="true" class="fd-icon '+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+fdIcons[name]+'</svg>';
+}
+function fdThumb(it,photo){
+  if(!photo) return '<span class="fd-thumb" aria-hidden="true">'+fdIcon('기타')+'</span>';
+  // 보관 위치 원의 중심을 기준으로 정사각형 미리보기를 만든다. 원본 사진의 좌표는 그대로 사용한다.
+  var side=Math.min(photo.h,photo.w*Math.min(.86,Math.max(.24,(Number(it.r)||14)*.026)));
+  function pos(value,length){
+    var center=Number(value);
+    if(value==null || !isFinite(center)) center=50;
+    return length<=side ? 50 : Math.max(0,Math.min(100,(length*center/100-side/2)/(length-side)*100));
+  }
+  var style='background-image:url('+photo.src+');background-size:'+(photo.w/side*100)+'% '+(photo.h/side*100)+'%;background-position:'+pos(it.x,photo.w)+'% '+pos(it.y,photo.h)+'%';
+  return '<span class="fd-thumb" aria-hidden="true" style="'+style+'"></span>';
+}
+function fdCard(row){
+  var it=row.it, st=row.st;
+  return '<button type="button" class="fd-item lvl'+st.lvl+'" data-id="'+esc(it.id)+'">'+fdThumb(it,row.photo)+
+    '<span class="fd-item-text"><span class="fd-name">'+esc(it.name)+'</span>'+
+    '<span class="fd-loc">'+esc(it.loc||(row.photo?row.photo.name:'위치 미지정'))+'</span>'+
+    (st.meta?'<span class="fd-meta">'+esc(st.meta)+'</span>':'')+'</span>'+
+    (st.badge?'<span class="fd-badge">'+esc(st.badge)+'</span>':fdIcon('next','fd-chevron'))+'</button>';
 }
 function renderFood(){
-  try{
-    fdRenderedDay=fdToday();
-    var rows=fdData.items.map(function(it){ return {it:it, st:fdStatus(it)}; });
-    var hot=rows.filter(function(r){ return r.st.lvl>0; }).sort(function(a,b){ return b.st.lvl-a.st.lvl || a.st.sort-b.st.sort; });
-    var html='';
-    if(hot.length) html+='<div class="fd-sec alert"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg>먼저 확인하세요</h3><div class="fd-grid">'
-      +hot.map(function(r){ return fdCard(r.it,r.st); }).join('')+'</div></div>';
-    FD_GROUPS.forEach(function(g){
-      var list=rows.filter(function(r){ var p=fdPhoto(r.it.p); return r.st.lvl===0 && (p?p.g:'기타')===g; });
-      if(list.length) html+='<div class="fd-sec"><h3>'+g+'</h3><div class="fd-grid">'+list.map(function(r){ return fdCard(r.it,r.st); }).join('')+'</div></div>';
-    });
-    if(!rows.length) html='<div class="fd-empty">목록이 비어 있습니다. 오른쪽 위 ‘+ 추가’로 넣어 주세요.</div>';
-    else html+='<div class="fd-foot">경고는 포장지 날짜를 적어 둔 것은 그 날짜로, 없는 것은 구입일과 일반적인 냉장 보관 권장 기간으로 어림한 것입니다.</div>';
-    $('fdlist').innerHTML=html;
-    $('fdnote').textContent = rows.length ? rows.length+'가지 · 누르면 위치 사진' : '';
-  }catch(e){}
+  fdRenderedDay=fdToday();
+  var counts={}, rows=fdData.items.map(function(it){
+    var photo=fdPhoto(it.p), group=photo?photo.g:'기타';
+    counts[group]=(counts[group]||0)+1;
+    return {it:it,st:fdStatus(it),photo:photo,group:group};
+  });
+  if(fdFilter!=='전체' && !counts[fdFilter]) fdFilter='전체';
+  var totalHot=rows.filter(function(row){return row.st.lvl>0;}).length;
+  $('fdnote').textContent='보관 중 '+rows.length+'가지'+(totalHot?' · 기한 확인 '+totalHot+'가지':'');
+  var filters=['전체'].concat(FD_GROUPS.filter(function(group){return counts[group]>0;}));
+  $('fdfilters').innerHTML=filters.map(function(group){
+    return '<button type="button" class="fd-chip" aria-pressed="'+(group===fdFilter)+'" data-group="'+group+'">'+group+'<span>'+(group==='전체'?rows.length:counts[group])+'</span></button>';
+  }).join('');
+  var visible=rows.filter(function(row){return fdFilter==='전체'||row.group===fdFilter;});
+  var hot=visible.filter(function(row){return row.st.lvl>0;}).sort(function(a,b){return b.st.lvl-a.st.lvl||a.st.sort-b.st.sort;});
+  var alert=hot.length ? '<section class="fd-alert"><h3>'+fdIcon('time')+'먼저 확인하세요<small>'+hot.length+'가지</small></h3><div class="fd-alert-list">'+hot.map(fdCard).join('')+'</div></section>' : '';
+  var groups=FD_GROUPS.map(function(group){
+    var list=visible.filter(function(row){return row.group===group && !row.st.lvl;});
+    if(!list.length) return '';
+    return '<section class="fd-group"><h3>'+fdIcon(group)+esc(group)+'<small>'+list.length+'가지</small></h3><div>'+list.map(fdCard).join('')+'</div></section>';
+  }).join('');
+  $('fdlist').innerHTML=rows.length ? alert+(groups?'<div class="fd-groups">'+groups+'</div>':'')+
+    '<p class="fd-foot">'+fdIcon('info')+'포장지에 적힌 기한을 우선 표시합니다. 기한을 입력하지 않은 품목은 구입일과 종류를 기준으로 안내합니다.</p>' :
+    '<div class="fd-empty"><strong>아직 등록한 먹거리가 없어요</strong><span>‘먹거리 추가’를 눌러 첫 품목을 등록하세요.</span></div>';
 }
+$('fdfilters').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-group]');
+  if(!b || fdFilter===b.dataset.group) return;
+  fdFilter=b.dataset.group;
+  renderFood();
+  $('fdfilters').querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+});
 function fdTick(){ if(fdRenderedDay!==fdToday()) renderFood(); }
 
-var fdCur=null, fdIsNew=false, fdEatArmed=0;
+var fdCur=null, fdIsNew=false, fdEatArmed=0, fdTrigger=null;
 function fdOpen(){ return $('fdov').classList.contains('open'); }
 function fdShowPhoto(center){
   var p=fdPhoto(fdCur.p), frame=$('fdframe'), ph=$('fdphoto'), mk=$('fdmark');
@@ -1334,18 +1337,21 @@ function fdShowPhoto(center){
   $('fdimg').alt=p.name;
   ph.style.aspectRatio=p.w+' / '+p.h;
   mk.style.left=fdCur.x+'%'; mk.style.top=fdCur.y+'%'; mk.style.width=(fdCur.r*2)+'%';
-  if(center) requestAnimationFrame(function(){ frame.scrollTop=Math.max(0, ph.offsetHeight*fdCur.y/100 - frame.clientHeight/2); });
+  if(center) requestAnimationFrame(function(){ if(!fdCur || !fdOpen()) return; frame.scrollTop=Math.max(0, ph.offsetHeight*fdCur.y/100 - frame.clientHeight/2); });
 }
 function fdView(){
   var st=fdStatus(fdCur), ov=$('fdov');
   ov.classList.remove('edit');
-  $('fdname').textContent=fdCur.name; $('fdloc').textContent=fdCur.loc||'';
+  $('fdname').textContent=fdCur.name; $('fdloc').textContent=fdCur.loc||(fdPhoto(fdCur.p)||{}).name||'위치 미지정';
+  $('fdbuytext').textContent=fdCur.bought||'미입력';
+  $('fdexptext').textContent=fdCur.exp||'미입력';
   var el=$('fdst'); el.className='fd-st'+(st.lvl?' lvl'+st.lvl:''); el.textContent=[st.badge, st.meta].filter(Boolean).join(' · ');
   fdEatArmed=0; $('fdeat').textContent='다 먹었어요'; $('fdeat').classList.remove('danger');
   fdShowPhoto(true);
 }
 function fdEdit(){
   $('fdov').classList.add('edit');
+  $('fdname').textContent=fdIsNew?'먹거리 추가':'먹거리 수정';
   $('fd-p').innerHTML=FD_PHOTOS.map(function(p){ return '<option value="'+p.k+'">'+p.name+'</option>'; }).join('')+'<option value="">사진 없음</option>';
   $('fd-kind').innerHTML=Object.keys(FD_KINDS).map(function(k){ return '<option value="'+k+'">'+FD_KINDS[k].label+'</option>'; }).join('');
   $('fd-name').value=fdCur.name; $('fd-loc').value=fdCur.loc||''; $('fd-p').value=fdPhoto(fdCur.p)?fdCur.p:''; $('fd-r').value=fdCur.r;
@@ -1353,26 +1359,42 @@ function fdEdit(){
   fdShowPhoto(true);
 }
 function openFood(id){
+  if(!fdOpen()) fdTrigger=document.activeElement;
   var it=null; fdData.items.forEach(function(x){ if(x.id===id) it=x; });
   fdIsNew=!it;
   fdCur = it ? JSON.parse(JSON.stringify(it)) : {id:'u'+Date.now().toString(36), name:'', loc:'', kind:'none', bought:fdIso(), exp:'', p:'fridge', x:50, y:50, r:14};
   if(!(fdCur.r>0)) fdCur.r=14; if(!(fdCur.x>=0)) fdCur.x=50; if(!(fdCur.y>=0)) fdCur.y=50;
   $('fdov').classList.add('open');
   if(fdIsNew) fdEdit(); else fdView();
+  $('fdclose').focus({preventScroll:true});
 }
-function closeFood(){ $('fdov').classList.remove('open','edit'); fdCur=null; }
+function closeFood(){
+  $('fdov').classList.remove('open','edit');
+  var id=fdCur && fdCur.id;
+  fdCur=null;
+  var target=fdTrigger && fdTrigger.isConnected ? fdTrigger : Array.prototype.find.call($('fdlist').querySelectorAll('.fd-item'),function(b){return b.dataset.id===id;});
+  (target||$('fdadd')).focus({preventScroll:true});
+}
+$('fdov').addEventListener('keydown',function(e){
+  if(e.key==='Escape'){ e.preventDefault(); if($('fdov').classList.contains('edit') && !fdIsNew) openFood(fdCur.id); else closeFood(); return; }
+  if(e.key!=='Tab') return;
+  var nodes=Array.prototype.filter.call($('fdov').querySelectorAll('button,input,select'),function(el){return !el.disabled && el.getClientRects().length;});
+  var first=nodes[0],last=nodes[nodes.length-1];
+  if(e.shiftKey && document.activeElement===first){e.preventDefault(); last.focus();}
+  else if(!e.shiftKey && document.activeElement===last){e.preventDefault(); first.focus();}
+});
 $('fdlist').addEventListener('click', function(e){ var b=e.target.closest('.fd-item'); if(b) openFood(b.getAttribute('data-id')); });
 $('fdadd').addEventListener('click', function(){ openFood(null); });
 $('fdclose').addEventListener('click', closeFood);
 $('fdov').addEventListener('click', function(e){ if(e.target===$('fdov') && !$('fdov').classList.contains('edit')) closeFood(); });
-$('fdedit').addEventListener('click', fdEdit);
+$('fdedit').addEventListener('click',function(){ fdEdit(); $('fd-name').focus(); });
 $('fdcancel').addEventListener('click', function(){ if(fdIsNew) return closeFood(); openFood(fdCur.id); });
 $('fdeat').addEventListener('click', function(){
   if(Date.now()-fdEatArmed>4000){ fdEatArmed=Date.now(); $('fdeat').textContent='한 번 더 누르면 목록에서 빠집니다'; $('fdeat').classList.add('danger');
     setTimeout(function(){ if(fdOpen() && fdEatArmed && Date.now()-fdEatArmed>=3900){ fdEatArmed=0; $('fdeat').textContent='다 먹었어요'; $('fdeat').classList.remove('danger'); } }, 4000); return; }
-  var id=fdCur.id; fdData.items=fdData.items.filter(function(x){ return x.id!==id; }); fdSave(); closeFood(); renderFood();
+  var id=fdCur.id; fdData.items=fdData.items.filter(function(x){ return x.id!==id; }); fdSave(); renderFood(); closeFood();
 });
-$('fdform').addEventListener('submit', function(e){ e.preventDefault(); });
+
 $('fd-p').addEventListener('change', function(){ fdCur.p=this.value; fdCur.x=50; fdCur.y=fdPhoto(fdCur.p) ? Math.min(50, 100*fdPhoto(fdCur.p).w*0.45/fdPhoto(fdCur.p).h) : 50; fdShowPhoto(true); });
 $('fd-r').addEventListener('input', function(){ fdCur.r=+this.value||14; fdShowPhoto(false); });
 $('fdphoto').addEventListener('click', function(e){
@@ -1381,14 +1403,15 @@ $('fdphoto').addEventListener('click', function(e){
   fdCur.x=Math.round(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100))*10)/10; fdCur.y=Math.round(Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100))*10)/10;
   fdShowPhoto(false);
 });
-$('fdsave').addEventListener('click', function(){
+$('fdform').addEventListener('submit', function(e){
+  e.preventDefault();
   var name=$('fd-name').value.trim(); if(!name){ $('fd-name').focus(); return; }
   fdCur.name=name; fdCur.loc=$('fd-loc').value.trim(); fdCur.p=$('fd-p').value; fdCur.kind=$('fd-kind').value; fdCur.bought=$('fd-bought').value||''; fdCur.exp=$('fd-exp').value||''; fdCur.r=+$('fd-r').value||14;
   if(!fdCur.loc && fdPhoto(fdCur.p)) fdCur.loc=fdPhoto(fdCur.p).name;
   var saved=JSON.parse(JSON.stringify(fdCur)), found=false;
   fdData.items=fdData.items.map(function(x){ if(x.id===saved.id){ found=true; return saved; } return x; });
   if(!found) fdData.items.push(saved);
-  fdSave(); renderFood(); fdIsNew=false; if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); fdView();
+  fdSave(); renderFood(); fdIsNew=false; if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); fdView(); $('fdclose').focus({preventScroll:true});
 });
 // 열어 둔 채 자리를 뜨면 닫는다(보기 90초, 수정 5분)
 setInterval(function(){ if(fdOpen() && Date.now()-lastTouch > ($('fdov').classList.contains('edit') ? 300000 : 90000)) closeFood(); }, 5000);
