@@ -1466,12 +1466,13 @@ var FD_PHOTOS = [
   {k:'freezer2', name:'냉동고',  g:'냉동고', src:'food-freezer2.webp', w:1000, h:933},
   {k:'shelf',    name:'선반',    g:'선반',   src:'food-shelf.webp',    w:820,  h:2943},
   {k:'living',   name:'거실',    g:'거실',   src:'food-living.webp',   w:1000, h:772},
+  {k:'table',    name:'식탁 뒤', g:'식탁',   src:'food-table.webp',    w:1000, h:545},
   // 12월 5일 밤 새 사진으로 바꾸기 전의 사진. 옮기지 못한 품목이 계속 보이도록 남겨 두되, 새로 고를 때는 숨긴다
   {k:'fridge',  old:true, name:'냉장실 (이전 사진)',          g:'냉장실', src:'food-fridge.webp',  w:820, h:929},
   {k:'door',    old:true, name:'냉장실 오른쪽 문 (이전 사진)', g:'냉장실', src:'food-door.webp',    w:820, h:1918},
   {k:'freezer', old:true, name:'냉동고 오른쪽 칸 (이전 사진)', g:'냉동고', src:'food-freezer.webp', w:820, h:1151}
 ];
-var FD_GROUPS = ['냉장실','냉동고','선반','거실','기타'];
+var FD_GROUPS = ['냉장실','냉동고','선반','거실','식탁','기타'];
 var FD_KINDS = {
   meat:   {label:'냉장 생고기 (3~5일)',       word:'냉장 생고기', warn:3, max:5},
   cooked: {label:'조리한 음식·반찬 (3~4일)',  word:'조리한 음식', warn:3, max:4},
@@ -1497,11 +1498,12 @@ var FD_SEED = [
   {id:'s11', name:'포카리 스웨트', loc:'선반 아래',                    kind:'none',   p:'shelf',    x:70,   y:91.5, r:27},
   {id:'s12', name:'쿠키',         loc:'거실',                         kind:'none',   p:'living',   x:23,   y:68,   r:16},
   {id:'s13', name:'과자',         loc:'거실',                         kind:'none',   p:'living',   x:50,   y:40,   r:36},
-  {id:'s19', name:'컵라면',       loc:'식탁 뒤',                      kind:'none',   bought:'2026-12-05', p:''},
-  {id:'s20', name:'호빵',         loc:'식탁 뒤',                      kind:'none',   exp:'2026-12-09', p:''}
+  {id:'s19', name:'컵라면',       loc:'식탁 뒤',                      kind:'none',   bought:'2026-12-05', p:'table', x:43, y:34, r:16},
+  {id:'s20', name:'호빵',         loc:'식탁 뒤',                      kind:'none',   exp:'2026-12-09', p:'table', x:77, y:58, r:16},
+  {id:'s21', name:'제로콜라',     loc:'식탁 뒤',                      kind:'none',   p:'table', x:15.5, y:59, r:12, since:4}
 ];
 var fdData = store.get('door.food', null);
-var FD_VER = 3;            // 1→2: 제육볶음 덧붙임 · 2→3: 냉장실·냉동고 사진 교체(이름이 같은 품목의 표시 위치를 새 사진으로 옮김)
+var FD_VER = 4;            // 1→2: 제육볶음 덧붙임 · 2→3: 냉장실·냉동고 사진 교체(이름이 같은 품목의 표시 위치를 새 사진으로 옮김) · 3→4: 식탁 뒤 사진 추가
 if(!fdData || !Array.isArray(fdData.items)) fdData = {v:FD_VER, items:JSON.parse(JSON.stringify(FD_SEED))};
 else if(!(fdData.v>=FD_VER)){
   var fdWas=fdData.v||1;
@@ -1514,6 +1516,16 @@ else if(!(fdData.v>=FD_VER)){
     it.p=to.p; it.x=to.x; it.y=to.y; it.r=to.r;
     if(nm==='제육볶음' && it.loc==='냉장실 아래 칸') it.loc='냉장실 중간 칸';              // 새 사진에서 중간 칸으로 옮겨져 있음
   });
+  if(fdWas<4){
+    var fdNm=function(x){ return String(x&&x.name||'').replace(/\s+/g,''); };
+    var fdTable={'컵라면':'s19','호빵':'s20','제로콜라':'s21','펩시제로':'s21'};
+    fdData.items.forEach(function(it){
+      var sid=fdTable[fdNm(it)]; if(!sid || fdPhoto(it.p)) return;                          // 사진이 이미 정해진 것은 그대로 둔다
+      FD_SEED.forEach(function(sd){ if(sd.id===sid){ it.p=sd.p; it.x=sd.x; it.y=sd.y; it.r=sd.r; if(!it.loc) it.loc=sd.loc; } });
+    });
+    if(!fdData.items.some(function(it){ return /제로콜라|펩시제로/.test(fdNm(it)); }))
+      FD_SEED.forEach(function(sd){ if(sd.id==='s21') fdData.items.push(JSON.parse(JSON.stringify(sd))); });
+  }
   fdData.v=FD_VER; store.set('door.food', fdData);
 }
 function fdSave(){ store.set('door.food', fdData); }
@@ -1546,6 +1558,7 @@ var fdIcons={
   '냉동고':'<path d="M12 2v20M3.4 7l17.2 10M3.4 17 20.6 7M9 4l3 2 3-2M9 20l3-2 3 2M4 10l.4-3.1L7.5 6M16.5 18l3.1-.9L20 14M4 14l.4 3.1 3.1.9M16.5 6l3.1.9L20 10"/>',
   '선반':'<path d="M3 4v17m18-17v17M3 11h18M3 19h18M6 7h4v4H6zm7-2h4v6h-4zM7 14h7v5H7z"/>',
   '거실':'<path d="M4 12V9a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v3M3 11a2 2 0 0 1 3 2v2h12v-2a2 2 0 0 1 4 0v5H2v-5a2 2 0 0 1 1-2zM5 18v2m14-2v2"/>',
+  '식탁':'<path d="M3 9h18M4.5 9 6 5.5h12L19.5 9M6 9v11m12-11v11M6 14h12"/>',
   '기타':'<path d="m3 7 9-4 9 4v11l-9 4-9-4zM3 7l9 4 9-4m-9 4v11"/>',
   time:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/>',
