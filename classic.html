@@ -235,55 +235,9 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
 .vd-wrap.full{position:fixed;inset:0;z-index:40;width:100vw;height:100vh;height:100dvh;border-radius:0}
 .vd-wrap.fill video{object-fit:cover}
 .vd-wrap.full .vd-bar{padding-bottom:calc(1.4rem + env(safe-area-inset-bottom))}
-/* ================= 룰렛 화면 ================= */
-#proul{--rl-tile:#fffcf5;--rl-ink:#27392e;--rl-mut:#58675a;--rl-line:#d6dacc;--rl-green:#234938;--rl-on:#fffaf0;--rl-wash:#e7eddf;--rl-warn:#79461e;
-  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:.8em;padding-top:.55em;padding-bottom:.4em;min-height:0;color:var(--rl-ink);font-size:clamp(15px,2.1vw,18px)}
-html[data-theme="dark"] #proul{--rl-tile:#223130;--rl-ink:#f1efdc;--rl-mut:#bdc9b9;--rl-line:#42534b;--rl-green:#c1dab6;--rl-on:#1c3327;--rl-wash:#33483c;--rl-warn:#efce9d}
-.rl-card{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--rl-tile);border:1px solid var(--rl-line);border-radius:12px;padding:.7em .95em .85em}
-.rl-head{display:flex;align-items:center;gap:.6em;padding-bottom:.5em;border-bottom:1px solid var(--rl-line)}
-.rl-head h3{margin:0;font:inherit;font-size:1.18em;font-weight:720;letter-spacing:-.035em}
-.rl-head small{color:var(--rl-mut);font-size:.82em;margin-right:auto}
-.rl-btn{font:inherit;font-weight:650;min-height:42px;padding:.45em 1em;border-radius:8px;border:1px solid var(--rl-line);background:transparent;color:var(--rl-ink);cursor:pointer;white-space:nowrap}
-.rl-btn.pri{background:var(--rl-green);border-color:var(--rl-green);color:var(--rl-on);font-size:1.08em;min-height:48px}
-.rl-btn:disabled{opacity:.45;cursor:default}
-.rl-body{flex:1;min-height:0;display:flex;gap:1.1em;padding-top:.7em;align-items:stretch}
-.rl-wheel{position:relative;flex:1 1 0;min-width:0;min-height:0;border:0;padding:0;margin:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.rl-wheel{overflow:hidden}
-.rl-wheel svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}      /* 도는 판의 네모 상자가 옆 버튼을 가리지 않게 */
-.rl-disc{transform:rotate(0deg);transition:transform 4.3s cubic-bezier(.12,.62,.12,1);will-change:transform}
-.rl-disc text{fill:#fff;font-weight:700;letter-spacing:-.03em}
-.rl-disc path,.rl-disc circle{stroke:rgba(255,255,255,.6);stroke-width:.8}
-.rl-rim{fill:none;stroke:var(--rl-ink);stroke-width:2.2}
-.rl-hub{fill:var(--rl-tile);stroke:var(--rl-ink);stroke-width:2}
-.rl-pin{fill:var(--rl-ink);stroke:var(--rl-tile);stroke-width:1.6;stroke-linejoin:round}
-.rl-card.empty .rl-wheel{opacity:.35}
-.rl-side{flex:0 0 40%;min-width:0;min-height:0;display:flex;flex-direction:column;gap:.7em}
-.rl-result{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:.3em;overflow:hidden}
-.rl-eyebrow{color:var(--rl-mut);font-size:.92em;font-weight:600}
-.rl-name{font-size:2.1em;font-weight:800;letter-spacing:-.05em;line-height:1.18;word-break:keep-all;overflow-wrap:anywhere}
-.rl-sub{color:var(--rl-mut);font-size:.95em;line-height:1.45}
-.rl-sub.warn{color:var(--rl-warn);font-weight:650}
-.rl-hint{color:var(--rl-mut);font-size:1.05em;line-height:1.5}
-.rl-link{align-self:flex-start;margin-top:.35em}
-.rl-edit{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-wrap:wrap;gap:.35em;align-content:flex-start;-webkit-user-select:auto;user-select:auto}
-.rl-edit[hidden],.rl-result[hidden]{display:none}
-.rl-edit p{flex:1 0 100%;margin:0 0 .2em;color:var(--rl-mut);font-size:.88em;line-height:1.45}
-.rl-chip{font:inherit;font-weight:610;min-height:38px;padding:.35em .8em;border-radius:999px;border:1px solid var(--rl-line);background:transparent;color:var(--rl-mut);cursor:pointer}
-.rl-chip[aria-pressed="true"]{background:var(--rl-green);border-color:var(--rl-green);color:var(--rl-on)}
-.rl-chip.late{text-decoration:line-through}
-.rl-edit textarea{flex:1 0 100%;min-height:6.2em;font:inherit;font-size:1em;line-height:1.5;color:var(--rl-ink);background:var(--rl-wash);border:1px solid var(--rl-line);border-radius:8px;padding:.55em .7em;resize:none}
-@media (orientation:landscape){
-  #proul{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
-  .rl-body{flex-direction:column;gap:.6em}
-  .rl-side{flex:0 0 auto;height:8.8em;flex-direction:row;align-items:center;gap:.9em}
-  .rl-side .rl-btn.pri{flex:none;min-height:64px;padding:0 1.3em}
-  .rl-result,.rl-edit{align-self:stretch}
-  .rl-card.editing .rl-side{height:13.5em}
-  .rl-name{font-size:1.75em}
-}
-@media (prefers-reduced-motion:reduce){ .rl-disc{transition-duration:.05s} }
 </style>
 <link rel="stylesheet" href="food-pantry.css">
+<link rel="stylesheet" href="roulette.css">
 </head>
 <body>
 
@@ -323,35 +277,72 @@ html[data-theme="dark"] #proul{--rl-tile:#223130;--rl-ink:#f1efdc;--rl-mut:#bdc9
       <div id="fdlist"></div>
     </div>
   </section>
-  <section class="page" id="proul" aria-label="룰렛">
-    <div class="rl-card" id="rl-menu">
-      <div class="rl-head"><h3>메뉴 룰렛</h3><small id="rl-menu-count"></small><button type="button" class="rl-btn" id="rl-menu-editbtn">후보 고르기</button></div>
-      <div class="rl-body">
-        <button type="button" class="rl-wheel" id="rl-menu-wheel" aria-label="메뉴 룰렛 돌리기">
-          <svg class="rl-disc" id="rl-menu-disc" viewBox="-114 -114 228 228" aria-hidden="true"></svg>
-          <svg viewBox="-114 -114 228 228" aria-hidden="true"><circle class="rl-rim" r="100.6"/><circle class="rl-hub" r="13"/><path class="rl-pin" d="M113 -11 93 0 113 11z"/></svg>
-        </button>
-        <div class="rl-side">
-          <div class="rl-result" id="rl-menu-result" aria-live="polite"></div>
-          <div class="rl-edit rl-scroll" id="rl-menu-edit" hidden></div>
-          <button type="button" class="rl-btn pri" id="rl-menu-spin">돌리기</button>
+  <section class="page rl-scroll" id="proul" aria-labelledby="rl-heading">
+    <div class="rl-top"><h2 id="rl-heading">오늘의 룰렛</h2><div class="rl-tabs" role="tablist" aria-label="룰렛 종류"><button type="button" role="tab" aria-controls="rl-menu" id="rl-menu-tab" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M17 13h3V3c-3 1-4 5-4 8v2zM20 13v8"/></svg>메뉴</button><button type="button" role="tab" aria-controls="rl-place" id="rl-place-tab" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14"/></svg>공부 장소</button></div></div>
+    <div class="rl-panel" id="rl-menu" role="tabpanel" aria-labelledby="rl-menu-tab">
+        <div class="rl-stage">
+          <button type="button" class="rl-wheel" id="rl-menu-wheel" aria-label="메뉴 룰렛 돌리기">
+            <svg class="rl-instrument" viewBox="-120 -120 240 240" aria-hidden="true" focusable="false">
+              <circle class="rl-bezel" r="108"/>
+              <circle class="rl-dashes" r="104" pathLength="120" stroke-dasharray=".5 1.5" transform="rotate(-90)"/>
+              <circle class="rl-bed" r="100"/>
+              <g class="rl-disc" id="rl-menu-disc"></g>
+              <circle class="rl-inner-rim" r="100"/>
+              <circle class="rl-center-shadow" cy="1.5" r="15.4"/>
+              <circle class="rl-center" r="14.5"/>
+              <circle class="rl-center-line" r="11.6"/>
+              <g transform="translate(-6.8 -6.8) scale(.565)" fill="none" stroke="#49391f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M17 13h3V3c-3 1-4 5-4 8v2zM20 13v8"/></g>
+              <path class="rl-pointer" d="M-6.5 -114 Q-7.4 -116 0 -116 Q7.4 -116 6.5 -114 L1 -95 Q0 -92 -1 -95Z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="rl-side rl-scroll">
+          <div class="rl-pick" id="rl-menu-pick">
+            <div class="rl-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M17 13h3V3c-3 1-4 5-4 8v2zM20 13v8"/></svg>오늘의 메뉴</div>
+            <div class="rl-result" id="rl-menu-result" role="status" aria-live="polite" aria-atomic="true"></div>
+            <button type="button" class="rl-spin" id="rl-menu-spin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9a8 8 0 1 0 0 6M20 3v6h-6"/></svg><span>룰렛 돌리기</span></button>
+          </div>
+          <div class="rl-options">
+            <div class="rl-options-head"><h3>메뉴 후보 <span id="rl-menu-count"></span></h3>
+              <button type="button" class="rl-editbtn" id="rl-menu-editbtn" aria-expanded="false" aria-controls="rl-menu-edit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5 4 4M4 20l4.5-1 12-12a1.8 1.8 0 0 0 0-2.5l-1-1a1.8 1.8 0 0 0-2.5 0l-12 12z"/></svg><span>후보 고르기</span></button>
+            </div>
+            <div id="rl-menu-summary"><ul class="rl-list" id="rl-menu-list"></ul><p class="rl-note" id="rl-menu-note" hidden></p></div>
+            <div class="rl-edit" id="rl-menu-edit" hidden></div>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="rl-card" id="rl-place">
-      <div class="rl-head"><h3>공부 장소 룰렛</h3><small id="rl-place-count"></small><button type="button" class="rl-btn" id="rl-place-editbtn">후보 고치기</button></div>
-      <div class="rl-body">
-        <button type="button" class="rl-wheel" id="rl-place-wheel" aria-label="공부 장소 룰렛 돌리기">
-          <svg class="rl-disc" id="rl-place-disc" viewBox="-114 -114 228 228" aria-hidden="true"></svg>
-          <svg viewBox="-114 -114 228 228" aria-hidden="true"><circle class="rl-rim" r="100.6"/><circle class="rl-hub" r="13"/><path class="rl-pin" d="M113 -11 93 0 113 11z"/></svg>
-        </button>
-        <div class="rl-side">
-          <div class="rl-result" id="rl-place-result" aria-live="polite"></div>
-          <div class="rl-edit rl-scroll" id="rl-place-edit" hidden></div>
-          <button type="button" class="rl-btn pri" id="rl-place-spin">돌리기</button>
+    <div class="rl-panel" id="rl-place" role="tabpanel" aria-labelledby="rl-place-tab" hidden>
+        <div class="rl-stage">
+          <button type="button" class="rl-wheel" id="rl-place-wheel" aria-label="공부 장소 룰렛 돌리기">
+            <svg class="rl-instrument" viewBox="-120 -120 240 240" aria-hidden="true" focusable="false">
+              <circle class="rl-bezel" r="108"/>
+              <circle class="rl-dashes" r="104" pathLength="120" stroke-dasharray=".5 1.5" transform="rotate(-90)"/>
+              <circle class="rl-bed" r="100"/>
+              <g class="rl-disc" id="rl-place-disc"></g>
+              <circle class="rl-inner-rim" r="100"/>
+              <circle class="rl-center-shadow" cy="1.5" r="15.4"/>
+              <circle class="rl-center" r="14.5"/>
+              <circle class="rl-center-line" r="11.6"/>
+              <g transform="translate(-6.8 -6.8) scale(.565)" fill="none" stroke="#49391f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14"/></g>
+              <path class="rl-pointer" d="M-6.5 -114 Q-7.4 -116 0 -116 Q7.4 -116 6.5 -114 L1 -95 Q0 -92 -1 -95Z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="rl-side rl-scroll">
+          <div class="rl-pick" id="rl-place-pick">
+            <div class="rl-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14"/></svg>오늘의 공부 장소</div>
+            <div class="rl-result" id="rl-place-result" role="status" aria-live="polite" aria-atomic="true"></div>
+            <button type="button" class="rl-spin" id="rl-place-spin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9a8 8 0 1 0 0 6M20 3v6h-6"/></svg><span>룰렛 돌리기</span></button>
+          </div>
+          <div class="rl-options">
+            <div class="rl-options-head"><h3>공부 장소 후보 <span id="rl-place-count"></span></h3>
+              <button type="button" class="rl-editbtn" id="rl-place-editbtn" aria-expanded="false" aria-controls="rl-place-edit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5 4 4M4 20l4.5-1 12-12a1.8 1.8 0 0 0 0-2.5l-1-1a1.8 1.8 0 0 0-2.5 0l-12 12z"/></svg><span>후보 편집</span></button>
+            </div>
+            <div id="rl-place-summary"><ul class="rl-list" id="rl-place-list"></ul><p class="rl-note" id="rl-place-note" hidden></p></div>
+            <div class="rl-edit" id="rl-place-edit" hidden></div>
+          </div>
         </div>
       </div>
-    </div>
   </section>
   <section class="page" id="p1">
     <div class="card hero" id="hero"><div class="empty">날씨를 불러오는 중…</div></div>
@@ -472,6 +463,7 @@ html[data-theme="dark"] #proul{--rl-tile:#223130;--rl-ink:#f1efdc;--rl-mut:#bdc9
   </div>
 </div>
 
+<script src="roulette.js"></script>
 <script>
 (function(){
 'use strict';
@@ -628,7 +620,7 @@ function renderWeather(){
     '</div>';
 
   var h='';
-  for(var k=0;k<8;k++){ var i=i0+k*2; if(i>=hr.time.length) break;
+  for(var k=0;k<8;k++){ var i=i0+k; if(i>=hr.time.length) break;      // 1시간 간격
     var ww=wmo(hr.weather_code[i]), pp=hr.precipitation_probability[i];
     h+='<div class="h"><div class="t">'+hh(hr.time[i])+'시</div>'+icon(ww[1],hr.is_day[i]===1)+'<div class="d">'+Math.round(hr.temperature_2m[i])+'°</div><div class="p">'+(pp>=20?pp+'%':'')+'</div></div>';
   }
@@ -1625,143 +1617,19 @@ window.addEventListener('keydown', function(e){ if(!vdIsFull()) return; if(e.key
 vdFit();
 vdGet(vdShow);
 
-/* ================= 룰렛 화면 =================
-   먹거리 화면 오른쪽. 메뉴 룰렛은 먹거리 목록에서 '끼니가 되는 것'만(간식·음료·양념 제외, 기한 지난 것 제외) 후보로 쓴다.
-   끼니 여부는 이름으로 어림하고, '후보 고르기'에서 고른 값(it.meal)이 있으면 그것을 따른다. 공부 장소 후보는 'door.roulette'에 저장. */
-var RL_PLACES = ['집','만나밀베이커리','카페 어코브','카페 플레져','국립세종도서관','대전','증바람'];
-var RL_COLORS = ['#2f6b4f','#b65a2e','#2d5f8a','#8f6f1d','#6a4c8c','#a23e50','#3b7c7a','#7a5a3c'];
-var RL_NOT_MEAL = /콜라|사이다|우유|엔요|요구르트|요거트|주스|쥬스|음료|포카리|이온|커피|맥주|소주|와인|머스타드|케첩|케찹|마요|소스|드레싱|잼$|버터|케이크|케익|쿠키|과자|크래커|초콜|사탕|젤리|아이스크림|호빵|식빵|과일|귤|사과|바나나|포도|견과|시리얼|김치|햇반/;
-var RL_MEAL = /갈비|삼겹|목살|불고기|제육|볶음|찌개|전골|찜|구이|스테이크|닭|치킨|윙|돈까스|돈가스|만두|딤섬|교자|라면|우동|국수|파스타|스파게티|짜장|짬뽕|떡볶이|피자|버거|카레|덮밥|비빔밥|김밥|곱창|족발|보쌈|고등어|연어|새우|타코야|핫도그|소시지|샌드위치|리조또|국밥|탕수육|냉면/;
-var rlCfg = store.get('door.roulette', null);
-if(!rlCfg || !Array.isArray(rlCfg.places) || !rlCfg.places.length) rlCfg = {places:RL_PLACES.slice()};
-var RL = { menu:{rot:0, spinning:false, items:[], sig:null, picked:null, edit:false, dirty:false, late:0, word:'메뉴'},
-           place:{rot:0, spinning:false, items:[], sig:null, picked:null, edit:false, dirty:false, late:0, word:'공부 장소'} };
-function rlRand(){ try{ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]/4294967296; }catch(e){ return Math.random(); } }
-function rlNorm(s){ return String(s||'').replace(/\s+/g,''); }
-function rlIsMeal(it){
-  if(it.meal===true || it.meal===false) return it.meal;
-  var n=rlNorm(it.name);
-  if(RL_NOT_MEAL.test(n)) return false;
-  return it.kind==='meat' || it.kind==='cooked' || RL_MEAL.test(n);
-}
-function rlItems(kind){
-  var w=RL[kind]; w.late=0;
-  if(kind==='place') return rlCfg.places.map(function(p){ return {label:p}; });
-  var seen={}, out=[];
-  fdData.items.forEach(function(it){
-    var n=rlNorm(it.name); if(!n || seen[n] || !rlIsMeal(it)) return;
-    seen[n]=1;
-    var st=fdStatus(it); if(st.lvl>=2){ w.late++; return; }            // 기한 지난 것은 권하지 않는다
-    out.push({label:it.name, id:it.id, loc:it.loc||'', st:st});
-  });
-  return out.slice(0,18);
-}
-function rlDraw(kind){
-  var w=RL[kind], n=w.items.length, a=360/Math.max(1,n), h='', rad=Math.PI/180;
-  for(var i=0;i<n;i++){
-    var col=RL_COLORS[i%RL_COLORS.length];
-    if(n>2 && i===n-1 && col===RL_COLORS[0]) col=RL_COLORS[(i+3)%RL_COLORS.length];      // 처음과 마지막 칸이 같은 색으로 붙지 않게
-    if(n===1) h+='<circle r="100" fill="'+col+'"/>';
-    else { var t0=i*a*rad, t1=(i+1)*a*rad;
-      h+='<path fill="'+col+'" d="M0 0 L'+(100*Math.cos(t0)).toFixed(2)+' '+(100*Math.sin(t0)).toFixed(2)+' A100 100 0 '+(a>180?1:0)+' 1 '+(100*Math.cos(t1)).toFixed(2)+' '+(100*Math.sin(t1)).toFixed(2)+' Z"/>'; }
-  }
-  for(var j=0;j<n;j++){
-    var label=w.items[j].label; if(label.length>9) label=label.slice(0,8)+'…';
-    var fs=Math.min(13, 68/Math.max(1,label.length), 0.8*2*Math.PI*45/n);
-    h+='<text transform="rotate('+((j+.5)*a).toFixed(2)+')" x="89" y="0" dy=".35em" text-anchor="end" font-size="'+fs.toFixed(1)+'">'+esc(label)+'</text>';
-  }
-  $('rl-'+kind+'-disc').innerHTML=h;
-}
-function rlResult(kind){
-  var w=RL[kind], n=w.items.length, el=$('rl-'+kind+'-result'), p=w.picked, h;
-  if(w.spinning) h='<div class="rl-hint">두구두구…</div>';
-  else if(p){
-    h='<div class="rl-eyebrow">오늘의 '+w.word+'</div><div class="rl-name">'+esc(p.label)+'</div>';
-    if(kind==='menu'){
-      if(p.loc) h+='<div class="rl-sub">'+esc(p.loc)+'</div>';
-      if(p.st && p.st.lvl===1) h+='<div class="rl-sub warn">'+esc([p.st.badge,p.st.meta].filter(Boolean).join(' · '))+'</div>';
-      h+='<button type="button" class="rl-btn rl-link" data-food="'+esc(p.id)+'">위치 사진 보기</button>';
-    }
-  }
-  else if(!n) h = kind==='menu' ? '<div class="rl-hint">룰렛에 넣을 메뉴가 없어요.<br>‘후보 고르기’에서 골라 주세요.</div>' : '<div class="rl-hint">후보가 없어요.<br>‘후보 고치기’에서 적어 주세요.</div>';
-  else if(n===1) h='<div class="rl-hint">후보가 하나뿐이에요.</div><div class="rl-name">'+esc(w.items[0].label)+'</div>';
-  else h='<div class="rl-hint">룰렛을 누르거나 ‘돌리기’를 눌러 '+w.word+'를 정해 보세요.</div>';
-  el.innerHTML=h;
-  var b=$('rl-'+kind+'-spin'); b.disabled = w.spinning || n<2; b.textContent = w.spinning ? '도는 중…' : (p ? '다시 돌리기' : '돌리기');
-}
-function rlRender(kind){
-  var w=RL[kind]; if(w.spinning){ w.dirty=true; return; }
-  var items=rlItems(kind), sig=items.map(function(x){ return x.label; }).join('|');
-  w.items=items;
-  if(sig!==w.sig){ w.sig=sig; rlDraw(kind); if(w.picked && !items.some(function(x){ return x.label===w.picked.label; })) w.picked=null; }
-  $('rl-'+kind).classList.toggle('empty', !items.length);
-  $('rl-'+kind+'-count').textContent = '후보 '+items.length+'가지'+(w.late ? ' · 기한 지난 '+w.late+'가지 제외' : '');
-  rlResult(kind);
-}
-function rlSpin(kind){
-  var w=RL[kind], n=w.items.length; if(w.spinning || n<2) return;
-  if(w.edit) rlEdit(kind, false);
-  var k=Math.floor(rlRand()*n)%n, a=360/n;
-  var want=(((360-(k+.5)*a+(rlRand()-.5)*a*.7)%360)+360)%360, cur=((w.rot%360)+360)%360;      // 뽑힌 칸의 가운데 근처가 오른쪽 화살표에 오도록
-  w.rot += 360*(5+Math.floor(rlRand()*3)) + ((want-cur+360)%360);
-  var chosen=w.items[k];
-  w.spinning=true; w.picked=null; rlResult(kind);
-  $('rl-'+kind+'-disc').style.transform='rotate('+w.rot.toFixed(2)+'deg)';
-  var reduce=false; try{ reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
-  setTimeout(function(){
-    w.spinning=false; w.picked=chosen;
-    if(w.dirty){ w.dirty=false; rlRender(kind); } else rlResult(kind);
-  }, reduce ? 150 : 4450);
-}
-function rlEditFill(kind){
-  var el=$('rl-'+kind+'-edit');
-  if(kind==='place'){
-    el.innerHTML='<p>후보를 / 로 나눠 적어 주세요.</p><textarea id="rl-place-input" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button type="button" class="rl-btn" data-act="reset">처음 목록으로</button><button type="button" class="rl-btn pri" data-act="save" style="min-height:42px;font-size:1em">저장</button>';
-    $('rl-place-input').value=rlCfg.places.join(' / ');
-    return;
-  }
-  var seen={}, h='<p>초록색으로 켜진 것만 룰렛에 들어갑니다. 눌러서 넣거나 빼세요.</p>';
-  fdData.items.forEach(function(it){
-    var n=rlNorm(it.name); if(!n || seen[n]) return; seen[n]=1;
-    var late=fdStatus(it).lvl>=2;
-    h+='<button type="button" class="rl-chip'+(late?' late':'')+'" aria-pressed="'+rlIsMeal(it)+'" data-name="'+esc(n)+'"'+(late?' title="기한이 지나 룰렛에서 빠집니다"':'')+'>'+esc(it.name)+'</button>';
-  });
-  if(!fdData.items.length) h='<p>먹거리 화면에 등록된 것이 없어요.</p>';
-  el.innerHTML=h;
-}
-function rlEdit(kind, on){
-  var w=RL[kind]; w.edit=!!on;
-  $('rl-'+kind+'-edit').hidden=!on; $('rl-'+kind+'-result').hidden=!!on;
-  $('rl-'+kind).classList.toggle('editing', !!on);
-  $('rl-'+kind+'-editbtn').textContent = on ? '완료' : (kind==='menu' ? '후보 고르기' : '후보 고치기');
-  if(on) rlEditFill(kind); else if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
-}
-['menu','place'].forEach(function(kind){
-  $('rl-'+kind+'-wheel').addEventListener('click', function(){ rlSpin(kind); });
-  $('rl-'+kind+'-spin').addEventListener('click', function(){ rlSpin(kind); });
-  $('rl-'+kind+'-editbtn').addEventListener('click', function(){ if(!RL[kind].spinning) rlEdit(kind, !RL[kind].edit); });
-});
-$('rl-menu-result').addEventListener('click', function(e){ var b=e.target.closest('[data-food]'); if(b) openFood(b.getAttribute('data-food')); });
-$('rl-menu-edit').addEventListener('click', function(e){
-  var b=e.target.closest('.rl-chip'); if(!b) return;
-  var name=b.getAttribute('data-name'), on=b.getAttribute('aria-pressed')!=='true';
-  fdData.items.forEach(function(it){ if(rlNorm(it.name)===name) it.meal=on; });
-  fdSave(); b.setAttribute('aria-pressed', on); rlRender('menu');
-});
-$('rl-place-edit').addEventListener('click', function(e){
-  var b=e.target.closest('[data-act]'); if(!b) return;
-  var list;
-  if(b.getAttribute('data-act')==='reset') list=RL_PLACES.slice();
-  else { var seen={}; list=$('rl-place-input').value.split(/[\/,\n]+/).map(function(s){ return s.replace(/\s+/g,' ').trim().slice(0,20); }).filter(function(s){ if(!s || seen[s]) return false; seen[s]=1; return true; }).slice(0,18); }
-  if(!list.length){ $('rl-place-input').focus(); return; }
-  rlCfg.places=list; store.set('door.roulette', rlCfg); rlEdit('place', false); rlRender('place');
-});
-// 먹거리 목록이 바뀌면 메뉴 룰렛도 다시 그린다
-var rlBaseRenderFood = renderFood;
-renderFood = function(){ rlBaseRenderFood(); try{ rlRender('menu'); if(RL.menu.edit) rlEditFill('menu'); }catch(e){} };
-// 후보 고치는 화면을 열어 둔 채 자리를 뜨면 닫는다(3분)
-setInterval(function(){ ['menu','place'].forEach(function(kind){ if(RL[kind].edit && Date.now()-lastTouch>180000) rlEdit(kind, false); }); }, 5000);
-rlRender('menu'); rlRender('place');
+/* 먹거리와 룰렛은 같은 재고를 사용한다. 룰렛 파일(roulette.js)을 못 받아도 나머지 화면은 계속 돌아가게 감싼다 */
+var refreshRouletteMenu = function(){};
+try{
+  refreshRouletteMenu = mountDoorRoulette({
+    store: store, foods: function(){ return fdData.items; }, status: fdStatus, saveFood: fdSave, openFood: openFood,
+    escape: esc, lastTouch: function(){ return lastTouch; }
+  }) || refreshRouletteMenu;
+}catch(e){}
+var renderFoodBeforeRoulette = renderFood;
+renderFood = function(){
+  renderFoodBeforeRoulette();
+  try{ refreshRouletteMenu(); }catch(e){}
+};
 
 /* ================= 설정 화면 ================= */
 function openSettings(){
@@ -1840,7 +1708,11 @@ var reloading=false;
 function hardReload(){
   if(reloading) return; reloading=true;
   var go2=function(){ location.reload(); }, tm=setTimeout(go2, 6000);
-  try{ fetch(location.pathname, {cache:'reload'}).catch(function(){}).then(function(){ clearTimeout(tm); go2(); }); }catch(e){ clearTimeout(tm); go2(); }
+  try{
+    var urls=[location.pathname];      // 화면 파일과 함께 이 사이트의 css·js도 새로 받아 둔다(새 html과 옛 룰렛 파일이 섞이지 않게)
+    [].forEach.call(document.querySelectorAll('link[rel="stylesheet"][href],script[src]'), function(n){ var u=n.getAttribute('href')||n.getAttribute('src'); if(u && !/^([a-z]+:|\/\/)/i.test(u)) urls.push(u); });
+    Promise.all(urls.map(function(u){ return fetch(u, {cache:'reload'}).catch(function(){}); })).then(function(){ clearTimeout(tm); go2(); }, function(){ clearTimeout(tm); go2(); });
+  }catch(e){ clearTimeout(tm); go2(); }
 }
 (function(){
   var ptr=$('ptr'), start=null, pulled=0, NEED=130;
@@ -1849,7 +1721,7 @@ function hardReload(){
   window.addEventListener('touchstart', function(e){
     start=null; pulled=0;
     if(reloading || e.touches.length!==1 || $('sheet').classList.contains('open') || fdOpen() || vdIsFull()) return;
-    var fsc=e.target && e.target.closest ? e.target.closest('.fd-scroll, .rl-scroll') : null; if(fsc && fsc.scrollTop>0) return;      // 목록을 내려 본 상태에서는 당겨도 새로고침하지 않는다
+    for(var sc=e.target; sc && sc.nodeType===1; sc=sc.parentElement){ if(sc.scrollTop>0) return; }      // 목록·룰렛을 내려 본 상태(겹친 스크롤 포함)에서는 당겨도 새로고침하지 않는다
     start={x:e.touches[0].clientX, y:e.touches[0].clientY, ok:null};
   }, {passive:true});
   window.addEventListener('touchmove', function(e){
