@@ -4,14 +4,29 @@ function mountDoorRoulette(app){
   var $ = function(id){ return document.getElementById(id); };
   var esc = app.escape;
   var RL_PLACES = ['집','만나밀베이커리','카페 어코브','카페 플레져','국립세종도서관','대전','증바람'];
+  // 아무거나 룰렛: 그때그때 후보를 적어 쓰는 룰렛. 처음 목록과 한 번에 바꾸는 묶음.
+  var RL_FREE = {title:'오늘 뭐 하지', items:['산책','운동','독서','영화 보기','게임','낮잠']};
+  var RL_PRESETS = [
+    {key:'yesno', label:'예 · 아니오', title:'할까 말까', items:['예','아니오']},
+    {key:'dice', label:'주사위 1~6', title:'주사위', items:['1','2','3','4','5','6']},
+    {key:'today', label:'오늘 뭐 하지', title:RL_FREE.title, items:RL_FREE.items}
+  ];
   var RL_NOT_MEAL = /콜라|사이다|우유|엔요|요구르트|요거트|주스|쥬스|음료|포카리|이온|커피|맥주|소주|와인|머스타드|케첩|케찹|마요|소스|드레싱|잼$|버터|케이크|케익|쿠키|과자|크래커|초콜|사탕|젤리|아이스크림|호빵|식빵|과일|귤|사과|바나나|포도|견과|시리얼|김치|햇반/;
   var RL_MEAL = /갈비|삼겹|목살|불고기|제육|볶음|찌개|전골|찜|구이|스테이크|닭|치킨|윙|돈까스|돈가스|만두|딤섬|교자|라면|우동|국수|파스타|스파게티|짜장|짬뽕|떡볶이|피자|버거|카레|덮밥|비빔밥|김밥|곱창|족발|보쌈|고등어|연어|새우|타코야|핫도그|소시지|샌드위치|리조또|국밥|탕수육|냉면/;
   var rlCfg = app.store.get('door.roulette', null);
-  if(!rlCfg || !Array.isArray(rlCfg.places) || !rlCfg.places.length) rlCfg = {places:RL_PLACES.slice()};
+  if(!rlCfg || typeof rlCfg!=='object' || Array.isArray(rlCfg)) rlCfg = {};
+  if(!Array.isArray(rlCfg.places) || !rlCfg.places.length) rlCfg.places = RL_PLACES.slice();
+  if(!rlCfg.free || !Array.isArray(rlCfg.free.items) || !rlCfg.free.items.length) rlCfg.free = {title:RL_FREE.title, items:RL_FREE.items.slice()};
   var RL = { menu:{rot:0, spinning:false, items:[], sig:null, picked:null, edit:false, dirty:false, late:0},
-             place:{rot:0, spinning:false, items:[], sig:null, picked:null, edit:false, dirty:false, late:0} };
+             place:{rot:0, spinning:false, items:[], sig:null, picked:null, edit:false, dirty:false, late:0},
+             free:{rot:0, spinning:false, items:[], sig:null, picked:null, edit:false, dirty:false, late:0} };
   function rlRand(){ try{ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]/4294967296; }catch(e){ return Math.random(); } }
   function rlNorm(s){ return String(s||'').replace(/\s+/g,''); }
+  function rlList(text){
+    return Array.from(new Set(String(text||'').split(/[\/,\n]+/).map(function(s){
+      return s.trim().replace(/\s+/g,' ').slice(0,20);
+    }).filter(Boolean))).slice(0,18);
+  }
   function rlIsMeal(it){
     if(it.meal===true || it.meal===false) return it.meal;
     var n=rlNorm(it.name);
@@ -21,6 +36,7 @@ function mountDoorRoulette(app){
   function rlItems(kind){
     var w=RL[kind]; w.late=0;
     if(kind==='place') return rlCfg.places.map(function(p){ return {label:p}; });
+    if(kind==='free') return rlCfg.free.items.map(function(p){ return {label:p}; });
     var seen=Object.create(null), expired=Object.create(null), out=[];
     app.foods().forEach(function(it){
       var n=rlNorm(it.name); if(!n || seen[n] || !rlIsMeal(it)) return;
@@ -32,7 +48,12 @@ function mountDoorRoulette(app){
     return out.slice(0,18);
   }
 
-  var kinds = ['menu', 'place'];
+  var kinds = ['menu', 'place', 'free'];
+  var TEXT = {
+    menu:  {ask:'오늘은 뭘 먹을까요?', empty:'메뉴를 선택', edit:'후보 고르기', done:'완료'},
+    place: {ask:'어디서 공부할까요?', empty:'장소를 추가', edit:'후보 편집', done:'닫기'},
+    free:  {ask:'무엇이 나올까요?', empty:'후보를 추가', edit:'후보 편집', done:'닫기'}
+  };
   var palettes = {
     menu: [
       ['#e7b586','#332b22'], ['#355d4c','#fff4d8'], ['#eae3c4','#283c32'],
@@ -41,9 +62,14 @@ function mountDoorRoulette(app){
     place: [
       ['#a6c4c2','#203b41'], ['#435475','#fff2dc'], ['#e6d8af','#303a40'],
       ['#6b8294','#ffffff'], ['#c7b7bd','#39313c'], ['#42615e','#fff4d8']
+    ],
+    free: [
+      ['#e8b9a2','#3a2630'], ['#6c3f56','#fff1e6'], ['#efe0c4','#3b2d33'],
+      ['#a8505a','#fff6ee'], ['#cbb8d2','#33283a'], ['#7c5a45','#fff2df']
     ]
   };
   function el(kind, part){ return $('rl-'+kind+(part ? '-'+part : '')); }
+  function freeTitle(){ return rlCfg.free.title || '아무거나'; }
   function colorFor(kind, i, n){
     var palette=palettes[kind], idx=i%palette.length;
     if(i && i===n-1 && idx===0) idx=2;
@@ -98,8 +124,8 @@ function mountDoorRoulette(app){
       }
     } else if(!n){
       title='후보가 비어 있어요';
-      details='<p>아래에서 '+(kind==='menu'?'메뉴를 선택':'장소를 추가')+'해 주세요.</p>';
-    } else title=kind==='menu' ? '오늘은 뭘 먹을까요?' : '어디서 공부할까요?';
+      details='<p>아래에서 '+TEXT[kind].empty+'해 주세요.</p>';
+    } else title=TEXT[kind].ask;
     el(kind,'result').innerHTML='<p class="rl-title">'+esc(title)+'</p>'+details;
     var disabled=w.spinning || n<2, spin=el(kind,'spin');
     spin.disabled=disabled;
@@ -110,6 +136,10 @@ function mountDoorRoulette(app){
   function render(kind){
     var w=RL[kind];
     if(w.spinning){ w.dirty=true; return; }
+    if(kind==='free'){
+      el('free','topic').textContent=freeTitle();
+      el('free','wheel').setAttribute('aria-label',freeTitle()+' 룰렛 돌리기');
+    }
     var items=rlItems(kind);
     var signature=JSON.stringify(items.map(function(item){ return item.label; }));
     w.items=items;
@@ -177,6 +207,18 @@ function mountDoorRoulette(app){
     });
     el('menu','edit').innerHTML='<p>룰렛에 넣을 메뉴를 눌러 선택하세요. 변경 사항은 바로 저장돼요.</p><div class="rl-chips">'+chips.join('')+'</div>';
   }
+  function fillFreeEditor(){
+    el('free','edit').innerHTML='<p>누르면 바로 바뀌어요.</p><div class="rl-chips rl-presets">'+RL_PRESETS.map(function(p){
+        return '<button type="button" class="rl-chip" data-preset="'+p.key+'">'+esc(p.label)+'</button>';
+      }).join('')+'</div>'+
+      '<label for="rl-free-title">무엇을 정하나요? <small>(선택)</small></label><input type="text" id="rl-free-title" maxlength="20" autocomplete="off" spellcheck="false" placeholder="예: 저녁 먹고 할 일">'+
+      '<label for="rl-free-input">후보를 한 줄에 하나씩 입력하세요.</label><textarea id="rl-free-input" rows="5" maxlength="1600" autocomplete="off" spellcheck="false" aria-describedby="rl-free-help"></textarea>'+
+      '<p id="rl-free-help">슬래시(/)나 쉼표로도 나눌 수 있어요. 최대 18개까지 저장돼요.</p>'+
+      '<p class="rl-warning" id="rl-free-error" role="alert" hidden>후보를 하나 이상 입력해 주세요.</p>'+
+      '<div class="rl-actions"><button type="button" data-act="clear">모두 지우기</button><button type="button" data-act="save">저장</button></div>';
+    $('rl-free-title').value=rlCfg.free.title||'';
+    $('rl-free-input').value=rlCfg.free.items.join('\n');
+  }
   function edit(kind, on, restoreFocus){
     var w=RL[kind], button=el(kind,'editbtn');
     w.edit=on;
@@ -186,12 +228,13 @@ function mountDoorRoulette(app){
     el(kind,'pick').hidden=on;
     el(kind,'wheel').disabled=on || w.items.length<2 || w.spinning;
     button.setAttribute('aria-expanded',String(on));
-    button.querySelector('span').textContent=on ? (kind==='menu'?'완료':'닫기') : (kind==='menu'?'후보 고르기':'후보 편집');
+    button.querySelector('span').textContent=on ? TEXT[kind].done : TEXT[kind].edit;
     if(on && kind==='menu') fillMenuEditor();
     if(on && kind==='place'){
       el(kind,'edit').innerHTML='<label for="rl-place-input">장소를 한 줄에 하나씩 입력하세요.</label><textarea id="rl-place-input" rows="5" maxlength="1600" autocomplete="off" spellcheck="false" aria-describedby="rl-place-help"></textarea><p id="rl-place-help">슬래시(/)나 쉼표로도 나눌 수 있어요. 최대 18곳까지 저장돼요.</p><p class="rl-warning" id="rl-place-error" role="alert" hidden>장소를 한 곳 이상 입력해 주세요.</p><div class="rl-actions"><button type="button" data-act="reset">처음 목록으로</button><button type="button" data-act="save">저장</button></div>';
       $('rl-place-input').value=rlCfg.places.join('\n');
     }
+    if(on && kind==='free') fillFreeEditor();
     if(restoreFocus) button.focus({preventScroll:true});
   }
   function selectTab(kind, focus){
@@ -207,10 +250,11 @@ function mountDoorRoulette(app){
     var tab=el(kind,'tab');
     tab.addEventListener('click',function(){ selectTab(kind,false); });
     tab.addEventListener('keydown',function(event){
-      var next;
-      if(event.key==='ArrowLeft' || event.key==='ArrowRight') next=kind==='menu'?'place':'menu';
-      else if(event.key==='Home') next='menu';
-      else if(event.key==='End') next='place';
+      var i=kinds.indexOf(kind), next;
+      if(event.key==='ArrowRight') next=kinds[(i+1)%kinds.length];
+      else if(event.key==='ArrowLeft') next=kinds[(i+kinds.length-1)%kinds.length];
+      else if(event.key==='Home') next=kinds[0];
+      else if(event.key==='End') next=kinds[kinds.length-1];
       else return;
       event.preventDefault(); event.stopPropagation();
       selectTab(next,true);
@@ -219,8 +263,9 @@ function mountDoorRoulette(app){
     el(kind,'spin').addEventListener('click',function(){ spin(kind); });
     el(kind,'editbtn').addEventListener('click',function(){ edit(kind,!RL[kind].edit,false); });
     el(kind,'edit').addEventListener('keydown',function(event){
-      if(event.key==='Escape'){ event.stopPropagation(); edit(kind,false,true); }
-      if(event.target.tagName==='TEXTAREA') event.stopPropagation();
+      if(event.key==='Escape'){ event.stopPropagation(); edit(kind,false,true); return; }
+      if(event.target.tagName==='TEXTAREA' || event.target.tagName==='INPUT') event.stopPropagation();
+      if(event.target.tagName==='INPUT' && event.key==='Enter' && !event.isComposing){ event.preventDefault(); var next=$('rl-'+kind+'-input'); if(next) next.focus(); }
     });
   });
   el('menu','result').addEventListener('click',function(event){
@@ -238,14 +283,30 @@ function mountDoorRoulette(app){
     var button=event.target.closest('[data-act]');
     if(!button) return;
     var input=$('rl-place-input'), places=RL_PLACES.slice();
-    if(button.getAttribute('data-act')==='save'){
-      places=Array.from(new Set(input.value.split(/[\/,\n]+/).map(function(s){
-        return s.trim().replace(/\s+/g,' ').slice(0,20);
-      }).filter(Boolean))).slice(0,18);
-    }
+    if(button.getAttribute('data-act')==='save') places=rlList(input.value);
     if(!places.length){ $('rl-place-error').hidden=false; input.focus(); return; }
     rlCfg.places=places; app.store.set('door.roulette',rlCfg);
     edit('place',false,true); render('place');
+  });
+  el('free','edit').addEventListener('click',function(event){
+    var preset=event.target.closest('[data-preset]'), button=event.target.closest('[data-act]');
+    if(preset){
+      var key=preset.getAttribute('data-preset'), p=RL_PRESETS.find(function(x){ return x.key===key; });
+      if(!p) return;
+      rlCfg.free={title:p.title, items:p.items.slice()}; app.store.set('door.roulette',rlCfg);
+      edit('free',false,true); render('free');
+      return;
+    }
+    if(!button) return;
+    var input=$('rl-free-input'), topic=$('rl-free-title');
+    if(button.getAttribute('data-act')==='clear'){
+      input.value=''; topic.value=''; $('rl-free-error').hidden=true; input.focus();
+      return;
+    }
+    var items=rlList(input.value);
+    if(!items.length){ $('rl-free-error').hidden=false; input.focus(); return; }
+    rlCfg.free={title:topic.value.trim().replace(/\s+/g,' ').slice(0,20), items:items}; app.store.set('door.roulette',rlCfg);
+    edit('free',false,true); render('free');
   });
   setInterval(function(){
     if(Date.now()-app.lastTouch()>180000) kinds.forEach(function(kind){ if(RL[kind].edit) edit(kind,false,false); });

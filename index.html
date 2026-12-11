@@ -359,7 +359,7 @@ html[data-theme="dark"] .hero[data-weather="snow"] { --scene: var(--snow-night-a
     </div>
   </section>
   <section class="page rl-scroll" id="proul" aria-labelledby="rl-heading">
-    <div class="rl-top"><h2 id="rl-heading">오늘의 룰렛</h2><div class="rl-tabs" role="tablist" aria-label="룰렛 종류"><button type="button" role="tab" aria-controls="rl-menu" id="rl-menu-tab" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M17 13h3V3c-3 1-4 5-4 8v2zM20 13v8"/></svg>메뉴</button><button type="button" role="tab" aria-controls="rl-place" id="rl-place-tab" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14"/></svg>공부 장소</button></div></div>
+    <div class="rl-top"><h2 id="rl-heading">오늘의 룰렛</h2><div class="rl-tabs" role="tablist" aria-label="룰렛 종류"><button type="button" role="tab" aria-controls="rl-menu" id="rl-menu-tab" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M17 13h3V3c-3 1-4 5-4 8v2zM20 13v8"/></svg>메뉴</button><button type="button" role="tab" aria-controls="rl-place" id="rl-place-tab" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14"/></svg>공부 장소</button><button type="button" role="tab" aria-controls="rl-free" id="rl-free-tab" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><g fill="currentColor" stroke="none"><circle cx="8.8" cy="8.8" r="1.15"/><circle cx="15.2" cy="8.8" r="1.15"/><circle cx="12" cy="12" r="1.15"/><circle cx="8.8" cy="15.2" r="1.15"/><circle cx="15.2" cy="15.2" r="1.15"/></g></svg>아무거나</button></div></div>
     <div class="rl-panel" id="rl-menu" role="tabpanel" aria-labelledby="rl-menu-tab">
         <div class="rl-stage">
           <button type="button" class="rl-wheel" id="rl-menu-wheel" aria-label="메뉴 룰렛 돌리기">
@@ -421,6 +421,38 @@ html[data-theme="dark"] .hero[data-weather="snow"] { --scene: var(--snow-night-a
             </div>
             <div id="rl-place-summary"><ul class="rl-list" id="rl-place-list"></ul><p class="rl-note" id="rl-place-note" hidden></p></div>
             <div class="rl-edit" id="rl-place-edit" hidden></div>
+          </div>
+        </div>
+      </div>
+    <div class="rl-panel" id="rl-free" role="tabpanel" aria-labelledby="rl-free-tab" hidden>
+        <div class="rl-stage">
+          <button type="button" class="rl-wheel" id="rl-free-wheel" aria-label="아무거나 룰렛 돌리기">
+            <svg class="rl-instrument" viewBox="-120 -120 240 240" aria-hidden="true" focusable="false">
+              <circle class="rl-bezel" r="108"/>
+              <circle class="rl-dashes" r="104" pathLength="120" stroke-dasharray=".5 1.5" transform="rotate(-90)"/>
+              <circle class="rl-bed" r="100"/>
+              <g class="rl-disc" id="rl-free-disc"></g>
+              <circle class="rl-inner-rim" r="100"/>
+              <circle class="rl-center-shadow" cy="1.5" r="15.4"/>
+              <circle class="rl-center" r="14.5"/>
+              <circle class="rl-center-line" r="11.6"/>
+              <g transform="translate(-6.8 -6.8) scale(.565)" fill="none" stroke="#49391f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><g fill="#49391f" stroke="none"><circle cx="8.8" cy="8.8" r="1.3"/><circle cx="15.2" cy="8.8" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="8.8" cy="15.2" r="1.3"/><circle cx="15.2" cy="15.2" r="1.3"/></g></g>
+              <path class="rl-pointer" d="M-6.5 -114 Q-7.4 -116 0 -116 Q7.4 -116 6.5 -114 L1 -95 Q0 -92 -1 -95Z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="rl-side rl-scroll">
+          <div class="rl-pick" id="rl-free-pick">
+            <div class="rl-eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3.5"/><g fill="currentColor" stroke="none"><circle cx="8.8" cy="8.8" r="1.15"/><circle cx="15.2" cy="8.8" r="1.15"/><circle cx="12" cy="12" r="1.15"/><circle cx="8.8" cy="15.2" r="1.15"/><circle cx="15.2" cy="15.2" r="1.15"/></g></svg><span id="rl-free-topic">아무거나</span></div>
+            <div class="rl-result" id="rl-free-result" role="status" aria-live="polite" aria-atomic="true"></div>
+            <button type="button" class="rl-spin" id="rl-free-spin"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9a8 8 0 1 0 0 6M20 3v6h-6"/></svg><span>룰렛 돌리기</span></button>
+          </div>
+          <div class="rl-options">
+            <div class="rl-options-head"><h3>후보 <span id="rl-free-count"></span></h3>
+              <button type="button" class="rl-editbtn" id="rl-free-editbtn" aria-expanded="false" aria-controls="rl-free-edit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5 4 4M4 20l4.5-1 12-12a1.8 1.8 0 0 0 0-2.5l-1-1a1.8 1.8 0 0 0-2.5 0l-12 12z"/></svg><span>후보 편집</span></button>
+            </div>
+            <div id="rl-free-summary"><ul class="rl-list" id="rl-free-list"></ul><p class="rl-note" id="rl-free-note" hidden></p></div>
+            <div class="rl-edit" id="rl-free-edit" hidden></div>
           </div>
         </div>
       </div>
@@ -1513,7 +1545,7 @@ $('maptouch').addEventListener('click', function(){ setMapTouch(!mapTouchAt); la
   }, {passive:true});
   sh.addEventListener('touchcancel', function(){ st=null; }, {passive:true});
 })();
-['touchstart','pointerdown','keydown'].forEach(function(ev){ window.addEventListener(ev,function(){ lastTouch=Date.now(); },{passive:true}); });
+['touchstart','pointerdown','keydown','input'].forEach(function(ev){ window.addEventListener(ev,function(){ lastTouch=Date.now(); },{passive:true, capture:true}); });      // 글자를 입력하는 동안에도 날씨 화면으로 돌아가지 않게
 $('dots').addEventListener('click', function(e){
   var button=e.target.closest('button[data-page]');
   if(button) go(Number(button.dataset.page));
