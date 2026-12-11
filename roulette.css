@@ -32,7 +32,7 @@ html[data-theme="dark"] #proul {
   --warning: #efbe8e;
 }
 #proul [hidden] { display: none !important }
-#proul button, #proul textarea, #proul input { font: inherit }
+#proul button, #proul textarea { font: inherit }
 #proul button { cursor: pointer }
 #proul button:disabled { cursor: default }
 #proul :focus-visible { outline: 3px solid #d28242; outline-offset: 2px }
@@ -57,8 +57,8 @@ html[data-theme="dark"] #proul {
 #rl-place { --felt: #34555d; --felt-edge: #213a49; --stud: #b9bca6 }
 html[data-theme="dark"] #rl-menu { --felt: #203e31; --felt-edge: #142a24 }
 html[data-theme="dark"] #rl-place { --felt: #2a434c; --felt-edge: #1a2e38 }
-#rl-free { --felt: #5b3b4b; --felt-edge: #3a2230; --stud: #d0b49c }
-html[data-theme="dark"] #rl-free { --felt: #45303d; --felt-edge: #2b1b26 }
+#rl-diner { --felt: #5b3b4b; --felt-edge: #3a2230; --stud: #d0b49c }
+html[data-theme="dark"] #rl-diner { --felt: #45303d; --felt-edge: #2b1b26 }
 .rl-stage {
   position: relative;
   isolation: isolate;
@@ -132,10 +132,6 @@ html[data-theme="dark"] #rl-free { --felt: #45303d; --felt-edge: #2b1b26 }
 .rl-edit { -webkit-user-select: text; user-select: text }
 .rl-edit label { color: var(--ink); font-weight: 650 }
 .rl-edit textarea { display: block; width: 100%; min-height: 112px; padding: .65em .8em; margin: .5em 0; line-height: 1.5; resize: vertical; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 9px; }
-.rl-edit input[type="text"] { display: block; width: 100%; min-height: 44px; padding: .5em .8em; margin: .5em 0 .9em; background: var(--paper); color: var(--ink); border: 1px solid var(--rule); border-radius: 9px }
-.rl-edit input::placeholder, .rl-edit textarea::placeholder { color: var(--quiet); opacity: .75 }
-.rl-edit label small { color: var(--quiet); font-weight: 560 }
-.rl-chips.rl-presets { margin: .45em 0 1.1em }
 .rl-chips { margin-top: .8em; display: flex; flex-wrap: wrap; gap: 6px }
 .rl-chip, .rl-actions button { padding: .35em .72em; min-height: 42px; border: 1px solid var(--rule); border-radius: 8px; color: var(--ink); background: transparent }
 #proul .rl-chip { font-size: .88em }
