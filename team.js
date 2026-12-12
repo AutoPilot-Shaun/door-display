@@ -1,17 +1,21 @@
-/* 조 짜기: 명단을 끌어서(또는 눌러서) 조로 나누고, 조마다 룰렛으로 전반·후반 활동을 정한다.
-   두 디자인이 함께 쓴다. 저장은 이 기기의 localStorage('door.teams')에만 한다. */
+/* 조 짜기와 잠자리 복불복. 두 디자인이 함께 쓴다.
+   - 조 짜기: 명단을 끌어서(또는 눌러서) 조로 나누고, 조마다 룰렛으로 전반·후반 활동을 정한다.
+   - 잠자리 복불복: 한 사람씩 룰렛을 돌려 자리를 뽑는다. 칸 크기는 남은 자리 수에 비례하고,
+     자리보다 사람이 많으면 모자란 만큼 '꽝'이 섞인다(누가 먼저 돌리든 확률이 같다).
+   저장은 이 기기의 localStorage('door.teams')에만 한다. */
 function mountDoorTeams(app){
   'use strict';
   var $ = function(id){ return document.getElementById(id); };
   var esc = app.escape;
-  var KEY = 'door.teams';
+  var KEY = 'door.teams', VERSION = 2;
   var DEFAULT = {
-    people: ['최성환','김민준','김건우','진승욱','임해원','박병하','유중근','유태근','김응찬','임해원','홍정환','이홍규','양경현','방성우'],
+    people: ['최성환','김민준','김건우','진승욱','임해원','박병하','유중근','유태근','김응찬','김창성','홍정환','이홍규','양경현','방성우'],
     layout: [3,3,4,4],
     halves: [
       {key:'first', name:'전반부(야외)', options:'스크린야구\n스크린골프\n볼링\n코인노래방'},
       {key:'second', name:'후반부(실내)', options:'컴퓨터게임(3인)\n보드게임(루핑루이/차오차오/세트/노땡스/5초준다/요기/스플렌더)'}
-    ]
+    ],
+    spots: '작은방 (1인) x2\n안방 (3인)\n거실 쇼파 (2인)\n거실 바닥 (3인)'
   };
   var QUICK = [[3,3,4,4],[5,5,4]];
   var GROUP_COLORS = ['#c9853f','#4f7a63','#5c6f9a','#a4545e','#7d6aa6','#3f8a8a','#9a7b3c','#6b7f3a','#8a5a7a','#4a6b8a'];
@@ -19,10 +23,18 @@ function mountDoorTeams(app){
     first: [['#e7b586','#332b22'], ['#355d4c','#fff4d8'], ['#eae3c4','#283c32'], ['#b75d45','#fff8ed'], ['#abbea1','#203c30'], ['#796039','#fff4d8']],
     second: [['#a6c4c2','#203b41'], ['#435475','#fff2dc'], ['#e6d8af','#303a40'], ['#6b8294','#ffffff'], ['#c7b7bd','#39313c'], ['#42615e','#fff4d8']]
   };
+  var RANK_COLORS = [['#e6bb5f','#33240c'], ['#9fc2b4','#1b382f'], ['#c6b3da','#31264a'], ['#7c90b6','#ffffff'], ['#dca58e','#3a2117'], ['#a8b88e','#25311b']];
+  var BLANK_COLOR = ['#5c6067','#f4efe3'];
 
   /* ---------- 도우미 ---------- */
   function rand(){ try{ var a=new Uint32Array(1); crypto.getRandomValues(a); return a[0]/4294967296; }catch(e){ return Math.random(); } }
   function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(rand()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function pickIndex(items){        // 칸의 무게(w)에 비례해 고른다
+    var total=0; items.forEach(function(it){ total+=it.w||1; });
+    var r=rand()*total;
+    for(var i=0;i<items.length;i++){ r-=items[i].w||1; if(r<0) return i; }
+    return items.length-1;
+  }
   function splitNames(text){ return String(text||'').split(/[\s,\/·]+/).map(function(s){ return s.trim().slice(0,12); }).filter(Boolean).slice(0,60); }
   function uniqueNames(list){       // 같은 이름이 또 나오면 '이름(2)'처럼 구별한다
     var used=Object.create(null);
@@ -58,18 +70,40 @@ function mountDoorTeams(app){
     });
     return out.slice(0,18);
   }
+  /* 잠자리: '1위 : 작은방 (1인) x2'처럼 적은 줄을 {이름, 정원, 방 수}로 읽는다. 위에서부터 1위 */
+  function parseSpots(text){
+    var seen=Object.create(null), out=[];
+    splitTop(text).forEach(function(token){
+      var cap=0, rooms=1;
+      var t=token.replace(/^\s*\d{1,2}\s*(위|등)\s*[:：.)\-]?\s*/, '');
+      t=t.replace(/[（(]\s*(\d{1,2})\s*(인|명)\s*(실)?\s*[)）]/, function(_, n){ cap=+n; return ' '; });
+      t=t.replace(/\s*[x×X*]\s*(\d{1,2})\s*(개|칸|곳)?\s*$/, function(_, n){ rooms=+n; return ' '; });
+      if(!cap) t=t.replace(/(\d{1,2})\s*(인|명)(실)?/, function(_, n){ cap=+n; return ' '; });
+      var label=t.replace(/[（(][^()（）]*[)）]/g,' ').replace(/\s+/g,' ').replace(/^[\s:：·\-]+|[\s:：·\-]+$/g,'').slice(0,16);
+      if(!label || label==='꽝' || seen[label]) return;
+      seen[label]=1;
+      cap=Math.min(30, Math.max(1, cap||1)); rooms=Math.min(10, Math.max(1, rooms));
+      out.push({label:label, cap:cap, rooms:rooms, seats:cap*rooms});
+    });
+    return out.slice(0,12).map(function(s,i){ s.rank=i+1; return s; });
+  }
+  function capText(s){ return s.rooms>1 ? s.cap+'인 × '+s.rooms : s.cap+'인'; }
+  function rankColor(rank){ return RANK_COLORS[(Math.max(1,rank)-1)%RANK_COLORS.length]; }
 
   /* ---------- 저장 ---------- */
   function fresh(){
     var names=uniqueNames(DEFAULT.people);
-    return { v:1, seq:names.length,
+    return { v:VERSION, seq:names.length,
       people:names.map(function(n,i){ return {id:'p'+(i+1), name:n}; }),
       layout:DEFAULT.layout.slice(),
       groups:DEFAULT.layout.map(function(){ return []; }),
       results:DEFAULT.layout.map(function(){ return {}; }),
       halves:DEFAULT.halves.map(function(h){ return {key:h.key, name:h.name, options:h.options}; }),
-      unique:{first:true, second:true} };
+      unique:{first:true, second:true},
+      sleep:{spots:DEFAULT.spots, out:[], draws:[]},
+      view:'team' };
   }
+  var migrated=false;
   function load(){
     var s=app.store.get(KEY, null), f=fresh();
     if(!s || typeof s!=='object' || !Array.isArray(s.people)) return f;
@@ -78,6 +112,13 @@ function mountDoorTeams(app){
       if(p && typeof p.id==='string' && typeof p.name==='string' && p.name.trim() && !ids[p.id]){ ids[p.id]=1; people.push({id:p.id, name:p.name.trim().slice(0,12)}); }
     });
     if(!people.length) return f;
+    if(s.v!==VERSION){              // 1판에서 겹쳐 들어갔던 '임해원(2)' 자리에 김창성(조 배정은 그대로)
+      migrated=true;
+      var dup=null, has=false;
+      people.forEach(function(p){ if(p.name==='임해원(2)') dup=p; if(p.name==='김창성') has=true; });
+      if(dup && !has) dup.name='김창성';
+      else if(dup){ people.splice(people.indexOf(dup),1); delete ids[dup.id]; }
+    }
     var layout=Array.isArray(s.layout) ? s.layout.map(Number).filter(function(x){ return x>=1 && x<=30; }).slice(0,10) : [];
     if(!layout.length) layout=f.layout.slice();
     var used=Object.create(null);
@@ -96,8 +137,15 @@ function mountDoorTeams(app){
         name: typeof x.name==='string' && x.name.trim() ? x.name.trim().slice(0,20) : h.name,
         options: typeof x.options==='string' && parseOptions(x.options).length ? x.options.slice(0,2000) : h.options};
     });
-    return { v:1, seq:Math.max(+s.seq||0, people.length), people:people, layout:layout, groups:groups, results:results, halves:halves,
-      unique:{first:!(s.unique && s.unique.first===false), second:!(s.unique && s.unique.second===false)} };
+    var sl=s.sleep && typeof s.sleep==='object' ? s.sleep : {};
+    return { v:VERSION, seq:Math.max(+s.seq||0, people.length), people:people, layout:layout, groups:groups, results:results, halves:halves,
+      unique:{first:!(s.unique && s.unique.first===false), second:!(s.unique && s.unique.second===false)},
+      sleep:{
+        spots: typeof sl.spots==='string' && parseSpots(sl.spots).length ? sl.spots.slice(0,1000) : DEFAULT.spots,
+        out: Array.isArray(sl.out) ? sl.out.filter(function(x){ return typeof x==='string'; }) : [],
+        draws: Array.isArray(sl.draws) ? sl.draws.filter(function(d){ return d && typeof d.id==='string' && typeof d.spot==='string'; }).map(function(d){ return {id:d.id, spot:d.spot}; }) : []
+      },
+      view: s.view==='sleep' ? 'sleep' : 'team' };
   }
   var st=load();
   function save(){ app.store.set(KEY, st); }
@@ -135,8 +183,51 @@ function mountDoorTeams(app){
   function resultText(r){ return r.sub ? r.main+' · '+r.sub : r.main; }
   function half(key){ return st.halves[key==='second' ? 1 : 0]; }
 
+  /* ---------- 잠자리 ---------- */
+  function outSet(){ var o=Object.create(null); st.sleep.out.forEach(function(id){ o[id]=1; }); return o; }
+  function validateSleep(){         // 명단·자리가 바뀌면 맞지 않는 결과를 정리한다(자리가 줄면 먼저 뽑은 사람부터 남긴다)
+    var alive=Object.create(null); st.people.forEach(function(p){ alive[p.id]=1; });
+    st.sleep.out=st.sleep.out.filter(function(id,i,a){ return alive[id] && a.indexOf(id)===i; });
+    var out=outSet(), cap=Object.create(null), seen=Object.create(null), used=Object.create(null);
+    parseSpots(st.sleep.spots).forEach(function(s){ cap[s.label]=s.seats; });
+    st.sleep.draws=st.sleep.draws.filter(function(d){
+      if(!alive[d.id] || out[d.id] || seen[d.id]) return false;
+      if(d.spot){ if(!(d.spot in cap) || (used[d.spot]||0)>=cap[d.spot]) return false; used[d.spot]=(used[d.spot]||0)+1; }
+      seen[d.id]=1; return true;
+    });
+  }
+  function sleepInfo(){
+    var spots=parseSpots(st.sleep.spots), out=outSet(), drawOf=Object.create(null), used=Object.create(null), blanks=0;
+    st.sleep.draws.forEach(function(d){ drawOf[d.id]=d.spot; if(d.spot) used[d.spot]=(used[d.spot]||0)+1; else blanks++; });
+    var parts=st.people.filter(function(p){ return !out[p.id]; });
+    var undrawn=parts.filter(function(p){ return !(p.id in drawOf); });
+    var seats=0, left=0;
+    spots.forEach(function(s){ s.used=used[s.label]||0; s.left=Math.max(0, s.seats-s.used); seats+=s.seats; left+=s.left; });
+    return { spots:spots, parts:parts, undrawn:undrawn, drawOf:drawOf, seats:seats, left:left, blanks:blanks,
+      blankLeft:Math.max(0, undrawn.length-left), shortfall:Math.max(0, parts.length-seats) };
+  }
+  function tickets(info){           // 아직 안 뽑은 사람이 뽑을 표: 남은 자리 + 모자란 만큼의 꽝
+    var t=info.spots.filter(function(s){ return s.left>0; }).map(function(s){ return {label:s.label, rank:s.rank, w:s.left}; });
+    if(info.blankLeft) t.push({label:'꽝', rank:0, w:info.blankLeft, blank:true});
+    return t;
+  }
+  function boardWheel(info){        // 이미 뽑은 사람을 다시 볼 때: 자리 전체를 정원 비율대로
+    var t=info.spots.map(function(s){ return {label:s.label, rank:s.rank, w:s.seats}; });
+    var b=Math.max(info.shortfall, info.blanks);
+    if(b) t.push({label:'꽝', rank:0, w:b, blank:true});
+    return t;
+  }
+  function drawFor(id, info){
+    var t=tickets(info); if(!t.length) return null;
+    var it=t[pickIndex(t)];
+    st.sleep.draws.push({id:id, spot: it.blank ? '' : it.label});
+    return it;
+  }
+  validateSleep();
+  if(migrated) save();
+
   /* ---------- 화면 그리기 ---------- */
-  var root=$('pteam'), selected=null, drag=null, afterDrag=false, armed={fill:0, clear:0}, renderLater=false;
+  var root=$('pteam'), selected=null, drag=null, afterDrag=false, armed={fill:0, clear:0, all:0, sreset:0}, renderLater=false;
   function chip(id){
     var p=person(id); if(!p) return '';
     return '<button type="button" class="tm-chip" data-id="'+esc(id)+'" data-noptr aria-pressed="'+(selected===id)+'">'+esc(p.name)+'</button>';
@@ -148,6 +239,18 @@ function mountDoorTeams(app){
   function render(){
     if(drag){ renderLater=true; return; }
     if(selected && !person(selected)) selected=null;
+    renderTabs(); renderTeam(); renderSleep();
+  }
+  function renderTabs(){
+    var sleep=st.view==='sleep';
+    $('tm-heading').textContent = sleep ? '잠자리 복불복' : '조 짜기';
+    $('tm-team').hidden=sleep; $('tm-sleep').hidden=!sleep;
+    [['team','tm-team-tab'],['sleep','tm-sleep-tab']].forEach(function(x){
+      var on=(x[0]==='sleep')===sleep, tab=$(x[1]);
+      tab.setAttribute('aria-selected', on); tab.tabIndex=on?0:-1;
+    });
+  }
+  function renderTeam(){
     var left=waiting(), total=st.layout.reduce(function(a,b){ return a+b; },0), n=st.people.length, cur=st.layout.join(',');
     // 조 구성 버튼
     var layouts=QUICK.slice();
@@ -189,9 +292,62 @@ function mountDoorTeams(app){
         '<div class="tm-acts">'+acts+'</div></div>';
     }).join('');
   }
+  function sleepChip(p, out){ return '<button type="button" class="tm-chip'+(out?' tm-out':'')+'" data-pid="'+esc(p.id)+'"'+(out?' data-out':'')+'>'+esc(p.name)+'</button>'; }
+  function spotRow(color, badge, label, sub, ids, empty){
+    return '<div class="tm-spot"><span class="tm-rank" style="background:'+color[0]+';color:'+color[1]+'">'+esc(badge)+'</span>'+
+      '<div class="tm-spot-name"><b>'+esc(label)+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</div>'+
+      '<div class="tm-chips">'+ids.map(function(id){ var p=person(id); return p ? sleepChip(p,false) : ''; }).join('')+
+      new Array(Math.max(0,empty)+1).join('<span class="tm-slot" aria-hidden="true"></span>')+'</div></div>';
+  }
+  function renderSleep(){
+    var info=sleepInfo(), now=Date.now(), drawnCount=st.sleep.draws.length;
+    var status=$('tm-sleep-status');
+    status.textContent=info.parts.length+'명 · 자리 '+info.seats+'개'+(info.shortfall ? ' · 꽝 '+info.shortfall+'개' : '');
+    status.classList.toggle('warn', info.shortfall>0);
+    var nextBtn=$('tm-sleep-next');
+    nextBtn.disabled=!info.undrawn.length;
+    nextBtn.textContent=info.undrawn.length ? '한 명씩 돌리기' : '모두 뽑았어요';
+    var allBtn=$('tm-sleep-all'), allArmed=now-armed.all<4000 && info.undrawn.length>0;
+    allBtn.disabled=!info.undrawn.length;
+    allBtn.textContent = allArmed ? '한 번 더 누르면 모두 뽑아요' : info.undrawn.length ? '남은 '+info.undrawn.length+'명 한 번에' : '남은 사람 한 번에';
+    allBtn.classList.toggle('armed', allArmed);
+    var resetBtn=$('tm-sleep-reset'), resetArmed=now-armed.sreset<4000 && drawnCount>0;
+    resetBtn.disabled=!drawnCount;
+    resetBtn.textContent = resetArmed ? '한 번 더 누르면 모두 지워요' : '다시 하기';
+    resetBtn.classList.toggle('armed', resetArmed);
+    // 자리판: 위에서부터 1위, 뽑힌 순서대로 이름
+    var by=Object.create(null);
+    st.sleep.draws.forEach(function(d){ (by[d.spot]=by[d.spot]||[]).push(d.id); });
+    var rows=info.spots.map(function(s){ return spotRow(rankColor(s.rank), s.rank+'위', s.label, capText(s), by[s.label]||[], s.left); });
+    var blankIds=by['']||[];
+    if(info.shortfall || blankIds.length) rows.push(spotRow(BLANK_COLOR, '꽝', '정해진 자리 없음', '', blankIds, info.shortfall-blankIds.length));
+    $('tm-board').innerHTML=rows.join('');
+    // 아직 안 뽑은 사람과 빠진 사람
+    var out=st.sleep.out.map(person).filter(Boolean), pool=$('tm-sleep-pool');
+    pool.classList.toggle('done', !info.undrawn.length && !out.length);
+    pool.innerHTML='<div class="tm-head"><b>아직</b><span class="tm-count">'+info.undrawn.length+'명</span><span class="tm-hint">'+(info.undrawn.length ? '이름을 누르면 그 사람 룰렛이 떠요' : '모두 뽑았어요 · 이름을 누르면 결과를 볼 수 있어요')+'</span></div>'+
+      (info.undrawn.length ? '<div class="tm-chips">'+info.undrawn.map(function(p){ return sleepChip(p,false); }).join('')+'</div>' : '')+
+      (out.length ? '<div class="tm-head tm-out-head"><b>빠짐</b><span class="tm-count">'+out.length+'명</span><span class="tm-hint">누르면 다시 넣어요</span></div>'+
+        '<div class="tm-chips">'+out.map(function(p){ return sleepChip(p,true); }).join('')+'</div>' : '');
+  }
+  function setView(v, focus){
+    v = v==='sleep' ? 'sleep' : 'team';
+    if(st.view!==v){ st.view=v; selected=null; save(); }
+    render();
+    if(focus){ try{ $(v==='sleep' ? 'tm-sleep-tab' : 'tm-team-tab').focus({preventScroll:true}); }catch(e){} }
+  }
+  $('tm-team-tab').addEventListener('click', function(){ setView('team'); });
+  $('tm-sleep-tab').addEventListener('click', function(){ setView('sleep'); });
+  ['tm-team-tab','tm-sleep-tab'].forEach(function(id){
+    $(id).addEventListener('keydown', function(e){
+      if(['ArrowLeft','ArrowRight','Home','End'].indexOf(e.key)<0) return;
+      e.preventDefault(); e.stopPropagation();         // 옆 화면으로 넘어가지 않게
+      setView(e.key==='Home' ? 'team' : e.key==='End' ? 'sleep' : (st.view==='team' ? 'sleep' : 'team'), true);
+    });
+  });
 
   /* ---------- 끌어서 옮기기(손가락·마우스) + 눌러서 옮기기 ---------- */
-  function dropAt(x,y){ var el=document.elementFromPoint(x,y); return el && el.closest ? el.closest('#pteam [data-drop]') : null; }
+  function dropAt(x,y){ var el=document.elementFromPoint(x,y); return el && el.closest ? el.closest('#tm-team [data-drop]') : null; }
   function setOver(el){ if(drag.over===el) return; if(drag.over) drag.over.classList.remove('tm-over'); drag.over=el; if(el) el.classList.add('tm-over'); }
   function edgeScroll(y){ var r=root.getBoundingClientRect(); if(y<r.top+44) root.scrollTop-=14; else if(y>r.bottom-44) root.scrollTop+=14; }
   function endDrag(commit){
@@ -210,7 +366,7 @@ function mountDoorTeams(app){
   }
   root.addEventListener('pointerdown', function(e){
     afterDrag=false;
-    var c=e.target.closest('.tm-chip');
+    var c=e.target.closest('#tm-team .tm-chip');
     if(!c || drag || (e.pointerType==='mouse' && e.button!==0)) return;
     drag={id:c.getAttribute('data-id'), chip:c, pid:e.pointerId, x:e.clientX, y:e.clientY, moved:false, ghost:null, over:null};
     try{ c.setPointerCapture(e.pointerId); }catch(err){}
@@ -235,7 +391,7 @@ function mountDoorTeams(app){
   root.addEventListener('pointerup', function(e){ if(drag && e.pointerId===drag.pid) endDrag(true); });
   root.addEventListener('pointercancel', function(e){ if(drag && e.pointerId===drag.pid) endDrag(false); });
   window.addEventListener('blur', function(){ endDrag(false); });
-  root.addEventListener('click', function(e){
+  $('tm-team').addEventListener('click', function(e){
     if(afterDrag){ afterDrag=false; return; }
     var c=e.target.closest('.tm-chip');
     if(c){ var id=c.getAttribute('data-id'); selected = selected===id ? null : id; render(); return; }
@@ -262,9 +418,76 @@ function mountDoorTeams(app){
   $('tm-editbtn').addEventListener('click', openEdit);
   window.addEventListener('resize', function(){ if(!drag) $('tm-groups').style.setProperty('--tm-cols', columns()); });
 
-  /* ---------- 조별 룰렛 ---------- */
+  /* 잠자리 화면의 버튼과 이름 */
+  $('tm-sleep').addEventListener('click', function(e){
+    var b=e.target.closest('[data-pid]'); if(!b) return;
+    var id=b.getAttribute('data-pid');
+    if(b.hasAttribute('data-out')){ st.sleep.out=st.sleep.out.filter(function(x){ return x!==id; }); save(); render(); return; }
+    openSleep(id);
+  });
+  $('tm-sleep-next').addEventListener('click', function(){ var u=sleepInfo().undrawn; if(u.length) openSleep(u[0].id); });
+  $('tm-sleep-all').addEventListener('click', function(){
+    if(!sleepInfo().undrawn.length) return;
+    if(Date.now()-armed.all>=4000){ armed.all=Date.now(); render(); setTimeout(render,4100); return; }
+    armed.all=0;
+    for(var guard=0; guard<100; guard++){
+      var info=sleepInfo(), u=info.undrawn;
+      if(!u.length || !drawFor(u[Math.floor(rand()*u.length)].id, info)) break;
+    }
+    save(); render();
+  });
+  $('tm-sleep-reset').addEventListener('click', function(){
+    if(!st.sleep.draws.length) return;
+    if(Date.now()-armed.sreset>=4000){ armed.sreset=Date.now(); render(); setTimeout(render,4100); return; }
+    armed.sreset=0; st.sleep.draws=[]; save(); render();
+  });
+  $('tm-sleep-edit').addEventListener('click', openEdit);
+
+  /* ---------- 룰렛 창(조별 활동 + 잠자리) ---------- */
   var ov=$('tm-spin'), disc=$('tm-disc');
-  var sp={g:0, half:'first', stage:'main', main:null, items:[], rot:0, spinning:false, sig:'', settle:null, armedReset:0};
+  var sp={mode:'group', g:0, half:'first', stage:'main', main:null, pid:null, next:null, items:[], rot:0, spinning:false, sig:'', settle:null, armedReset:0, frozen:false};
+  function colorOf(item, i, n){
+    if(sp.mode==='sleep') return item && item.blank ? BLANK_COLOR : rankColor(item ? item.rank : 1);
+    var pal=PALETTES[sp.half], idx=i%pal.length;
+    if(i && i===n-1 && idx===0) idx=2;
+    return pal[idx];
+  }
+  function xy(angle, radius){ var rad=angle*Math.PI/180; return (radius*Math.cos(rad)).toFixed(3)+' '+(radius*Math.sin(rad)).toFixed(3); }
+  function layoutWheel(){           // 칸 크기는 무게에 비례, 0번 칸 가운데가 12시
+    var total=0; sp.items.forEach(function(it){ total+=it.w||1; });
+    var unit=360/Math.max(1,total), start=-90-((sp.items[0] && sp.items[0].w)||1)*unit/2;
+    sp.items.forEach(function(it){ var span=(it.w||1)*unit; it.a0=start; it.span=span; it.mid=start+span/2; start+=span; it.a1=start; });
+  }
+  function drawWheel(){
+    layoutWheel();
+    var n=sp.items.length, paths=[], labels=[];
+    sp.items.forEach(function(item,i){
+      var c=colorOf(item,i,n);
+      paths.push(n===1 ? '<circle r="100" fill="'+c[0]+'"/>' : '<path d="M0 0 L'+xy(item.a0,100)+' A100 100 0 '+(item.span>180?1:0)+' 1 '+xy(item.a1,100)+' Z" fill="'+c[0]+'"/>');
+      var chars=Array.from(item.label), limit=item.span<30 ? 6 : 8;
+      var label=chars.length>limit ? chars.slice(0,limit-1).join('')+'…' : item.label;
+      var size=Math.min(10.4, 65/Math.max(1,Array.from(label).length), item.span*.42);
+      labels.push('<g transform="rotate('+item.mid.toFixed(3)+')"><text data-angle="'+item.mid.toFixed(3)+'" x="61" y="0" dy=".34em" text-anchor="middle" fill="'+c[1]+'" font-size="'+size.toFixed(2)+'">'+esc(label)+'</text></g>');
+    });
+    disc.innerHTML=paths.concat(labels).join('');
+  }
+  function alignLabels(){
+    disc.querySelectorAll('text').forEach(function(t){
+      var a=((Number(t.getAttribute('data-angle'))+sp.rot)%360+360)%360;
+      t.setAttribute('transform', a>90 && a<270 ? 'rotate(180 61 0)' : 'rotate(0)');
+    });
+  }
+  function setWheel(items, focus){  // focus: 바늘 아래에 둘 칸(-1이면 처음 자리)
+    sp.items=items;
+    drawWheel();
+    sp.rot = focus>=0 && items[focus] ? ((-90-items[focus].mid)%360+360)%360 : 0;
+    disc.style.transform='rotate('+sp.rot+'deg)';
+    alignLabels();
+  }
+  function sigOf(items){ return sp.mode+'|'+sp.half+'|'+sp.stage+'|'+sp.pid+'|'+items.map(function(i){ return i.label+':'+(i.w||1); }).join('|'); }
+  function drawSpin(){ if(sp.mode==='sleep') drawSleepSpin(); else drawGroupSpin(); }
+
+  /* 조별 활동 */
   function taken(){                 // 다른 조가 이미 뽑은 것
     var main=Object.create(null), sub=Object.create(null);
     st.results.forEach(function(r,i){
@@ -296,38 +519,18 @@ function mountDoorTeams(app){
       return {label:o.label, opt:o, ok:true, why:o.cap ? o.cap+'명 이하' : (o.subs.length ? o.subs.length+'가지 중' : (t.main[o.label] ? t.main[o.label].join('·')+'조도' : ''))};
     });
   }
-  function colorFor(i, n){
-    var pal=PALETTES[sp.half], idx=i%pal.length;
-    if(i && i===n-1 && idx===0) idx=2;
-    return pal[idx];
-  }
-  function xy(angle, radius){ var rad=angle*Math.PI/180; return (radius*Math.cos(rad)).toFixed(3)+' '+(radius*Math.sin(rad)).toFixed(3); }
-  function drawWheel(){
-    var n=sp.items.length, step=360/Math.max(1,n), paths=[], labels=[];
-    sp.items.forEach(function(item,i){
-      var mid=-90+i*step, c=colorFor(i,n);
-      paths.push(n===1 ? '<circle r="100" fill="'+c[0]+'"/>' : '<path d="M0 0 L'+xy(mid-step/2,100)+' A100 100 0 0 1 '+xy(mid+step/2,100)+' Z" fill="'+c[0]+'"/>');
-      var chars=Array.from(item.label), limit=n>12 ? 6 : 8;
-      var label=chars.length>limit ? chars.slice(0,limit-1).join('')+'…' : item.label;
-      var size=Math.min(10.4, 65/Math.max(1,Array.from(label).length), 360/Math.max(1,n)*.42);
-      labels.push('<g transform="rotate('+mid+')"><text data-angle="'+mid+'" x="61" y="0" dy=".34em" text-anchor="middle" fill="'+c[1]+'" font-size="'+size.toFixed(2)+'">'+esc(label)+'</text></g>');
-    });
-    disc.innerHTML=paths.concat(labels).join('');
-    alignLabels();
-  }
-  function alignLabels(){
-    disc.querySelectorAll('text').forEach(function(t){
-      var a=(Number(t.getAttribute('data-angle'))+sp.rot+360)%360;
-      t.setAttribute('transform', a>90 && a<270 ? 'rotate(180 61 0)' : 'rotate(0)');
-    });
-  }
   function current(){ return st.results[sp.g] && st.results[sp.g][sp.half] || null; }
   function members(){ return st.groups[sp.g].map(function(id){ var p=person(id); return p ? p.name : ''; }).filter(Boolean); }
-  function drawSpin(){
+  function drawGroupSpin(){
     var cands=candidates(), items=cands.filter(function(c){ return c.ok; }), r=current();
-    sp.items=items;
-    var sig=sp.half+'|'+sp.stage+'|'+items.map(function(i){ return i.label; }).join('|');
-    if(sig!==sp.sig && !sp.spinning){ sp.sig=sig; sp.rot=0; disc.style.transform='rotate(0deg)'; drawWheel(); }
+    var want = sp.stage==='sub' ? (r && r.main===sp.main ? r.sub : null) : (r ? r.main : null);
+    var sig=sigOf(items);
+    if(sig!==sp.sig && !sp.spinning){
+      sp.sig=sig;
+      var focus=-1; items.forEach(function(it,i){ if(it.label===want) focus=i; });
+      setWheel(items, focus);
+    }
+    ov.classList.remove('sleep');
     ov.classList.toggle('second', sp.half==='second');
     $('tm-spin-half').textContent=half(sp.half).name;
     $('tm-spin-group').textContent=(sp.g+1)+'조';
@@ -348,7 +551,6 @@ function mountDoorTeams(app){
     $('tm-spin-sub').textContent=sub;
     $('tm-spin-title').textContent=title;
     $('tm-spin-detail').textContent=detail;
-    // 버튼
     var btn=$('tm-spin-btn'), label;
     if(sp.spinning) label='돌아가는 중…';
     else if(pendingSub) label=r.main+' 고르기';
@@ -367,7 +569,7 @@ function mountDoorTeams(app){
     // 후보 목록: 룰렛에 들어간 것은 같은 색 점, 빠진 것은 이유와 함께
     var k=0, win = sp.stage==='sub' ? (r && r.main===sp.main ? r.sub : null) : (r ? r.main : null);
     $('tm-spin-list').innerHTML=cands.map(function(c){
-      var dot = c.ok ? colorFor(k++, items.length)[0] : 'transparent';
+      var dot = c.ok ? colorOf(null, k++, items.length)[0] : 'transparent';
       var isWin = !sp.spinning && win===c.label;
       return '<li class="'+(c.ok?'':'tm-off')+(isWin?' tm-win':'')+'"><i style="background:'+dot+'"></i><span>'+esc(c.label)+'</span>'+(c.why?'<em>'+esc(c.why)+'</em>':'')+(isWin?'<b aria-label="선택됨">✓</b>':'')+'</li>';
     }).join('');
@@ -375,6 +577,7 @@ function mountDoorTeams(app){
     reset.hidden=!r || sp.spinning;
     reset.textContent = Date.now()-sp.armedReset<4000 ? '한 번 더 누르면 지워져요' : '이 조 결과 지우기';
     reset.classList.toggle('armed', Date.now()-sp.armedReset<4000);
+    $('tm-spin-skip').hidden=true;
   }
   function choose(item){
     var results=st.results[sp.g];
@@ -391,22 +594,72 @@ function mountDoorTeams(app){
     }
     save(); render(); drawSpin();
   }
-  function spin(){
-    if(sp.spinning) return;
-    var r=current();
-    if(sp.stage==='main' && r && !r.sub && findOption(r.main) && findOption(r.main).subs.length){
-      sp.stage='sub'; sp.main=r.main; sp.sig=''; drawSpin();
-      if(sp.items.length>=2) setTimeout(spin, 380);
-      else if(sp.items.length===1) choose(sp.items[0]);
-      return;
+
+  /* 잠자리 */
+  function drawSleepSpin(){
+    var info=sleepInfo(), p=person(sp.pid), drawn=!!p && (sp.pid in info.drawOf), mine=drawn ? info.drawOf[sp.pid] : null;
+    if(!sp.spinning && !sp.frozen){
+      var items = drawn ? boardWheel(info) : tickets(info), sig=sigOf(items)+'|'+(drawn?'d':'u');
+      if(sig!==sp.sig){
+        sp.sig=sig;
+        var focus=-1;
+        if(drawn) items.forEach(function(it,i){ if(mine ? (!it.blank && it.label===mine) : it.blank) focus=i; });
+        setWheel(items, focus);
+      }
     }
-    var n=sp.items.length;
-    if(!n) return;
-    if(n===1){ choose(sp.items[0]); return; }
-    var index=Math.floor(rand()*n), step=360/n;
-    var target=-index*step+(rand()-.5)*step*.7;            // 0번 칸과 바늘이 모두 12시에서 시작한다
-    var start=sp.rot, finish=start+360*(5+Math.floor(rand()*3))+((target-start+720)%360);
-    var chosen=sp.items[index];
+    var spot=null; if(mine) info.spots.forEach(function(s){ if(s.label===mine) spot=s; });
+    ov.classList.remove('second'); ov.classList.add('sleep');
+    $('tm-spin-half').textContent='잠자리 복불복';
+    $('tm-spin-group').textContent=p ? p.name : '';
+    var mates = drawn ? st.sleep.draws.filter(function(d){ return d.spot===mine && d.id!==sp.pid; }).map(function(d){ var q=person(d.id); return q ? q.name : ''; }).filter(Boolean) : [];
+    $('tm-spin-members').textContent = drawn ?
+      (mates.length ? (mine ? '같은 자리: ' : '같이 꽝: ')+mates.join(' · ') : (mine ? '아직 같은 자리에 아무도 없어요' : '')) :
+      '아직 '+info.undrawn.length+'명 남았어요 · 남은 자리 '+info.left+'개'+(info.blankLeft ? ' · 꽝 '+info.blankLeft+'개' : '');
+    var title, sub='', detail='';
+    if(sp.spinning) title='고르는 중…';
+    else if(drawn){
+      if(spot){ sub=spot.rank+'위'; title=spot.label; detail=capText(spot); }
+      else { title='꽝!'; detail='정해진 자리가 없어요.'; }
+    } else {
+      title='어디서 잘까요?';
+      if(info.blankLeft) detail='자리보다 사람이 많아서 꽝이 '+info.blankLeft+'개 섞여 있어요.';
+    }
+    $('tm-spin-sub').textContent=sub; $('tm-spin-title').textContent=title; $('tm-spin-detail').textContent=detail;
+    var btn=$('tm-spin-btn'), label, next=null;
+    if(sp.spinning) label='돌아가는 중…';
+    else if(drawn){ next=info.undrawn[0]||null; label = next ? '다음 사람: '+next.name : '모두 뽑았어요'; }
+    else label = sp.items.length===1 ? '이걸로 정하기' : '룰렛 돌리기';
+    sp.next = next ? next.id : null;
+    btn.querySelector('span').textContent=label;
+    btn.disabled = sp.spinning || !p || (drawn && !next) || (!drawn && !sp.items.length);
+    $('tm-wheel').disabled = sp.spinning || drawn || sp.items.length<2;
+    // 자리 목록(남은 수)
+    var rows=info.spots.map(function(s){
+      var c=rankColor(s.rank), win=!sp.spinning && drawn && mine===s.label;
+      return '<li class="'+(s.left?'':'tm-off')+(win?' tm-win':'')+'"><i style="background:'+c[0]+'"></i><span>'+s.rank+'위 '+esc(s.label)+'</span><em>'+(s.left ? s.left+' / '+s.seats+' 남음' : '다 찼어요')+'</em>'+(win?'<b aria-label="뽑힘">✓</b>':'')+'</li>';
+    });
+    if(info.shortfall || info.blanks){
+      var bwin=!sp.spinning && drawn && !mine;
+      rows.push('<li class="'+(info.blankLeft?'':'tm-off')+(bwin?' tm-win':'')+'"><i style="background:'+BLANK_COLOR[0]+'"></i><span>꽝</span><em>'+(info.blankLeft ? info.blankLeft+'개 남음' : '없음')+'</em>'+(bwin?'<b aria-label="뽑힘">✓</b>':'')+'</li>');
+    }
+    $('tm-spin-list').innerHTML=rows.join('');
+    var reset=$('tm-spin-reset'), now=Date.now();
+    reset.hidden=!drawn || sp.spinning;
+    reset.textContent = now-sp.armedReset<4000 ? '한 번 더 누르면 지워져요' : '이 사람 결과 지우기';
+    reset.classList.toggle('armed', now-sp.armedReset<4000);
+    $('tm-spin-skip').hidden = drawn || sp.spinning || !p;
+  }
+  function commitSleep(item){
+    if(!(sp.pid in sleepInfo().drawOf)) st.sleep.draws.push({id:sp.pid, spot: item.blank ? '' : item.label});
+    sp.frozen=true;                 // 방금 돌린 룰렛을 그대로 둬서 바늘이 결과를 가리키게 한다
+    save(); render(); drawSpin();
+  }
+
+  /* 돌리기 */
+  function runSpin(done){
+    var index=pickIndex(sp.items), item=sp.items[index];
+    var target=-90-item.mid+(rand()-.5)*item.span*.7;       // 고른 칸 안쪽이 12시 바늘 아래로 오게
+    var start=sp.rot, finish=start+360*(5+Math.floor(rand()*3))+(((target-start)%360)+360)%360;
     sp.spinning=true; sp.rot=finish%360;
     disc.style.transform='rotate('+sp.rot+'deg)';
     drawSpin();
@@ -417,7 +670,7 @@ function mountDoorTeams(app){
       if(animation){ animation.onfinish=null; animation.cancel(); }
       sp.spinning=false;
       alignLabels();
-      choose(chosen);
+      done(item);
     }
     sp.settle=settle;
     if(!reduce && disc.animate){
@@ -426,8 +679,30 @@ function mountDoorTeams(app){
       timer=setTimeout(settle, 4650);
     } else timer=setTimeout(settle, 60);
   }
+  function spin(){
+    if(sp.spinning) return;
+    if(sp.mode==='sleep'){
+      if(!person(sp.pid) || (sp.pid in sleepInfo().drawOf) || !sp.items.length) return;
+      if(sp.items.length===1){ commitSleep(sp.items[0]); return; }
+      runSpin(commitSleep);
+      return;
+    }
+    var r=current();
+    if(sp.stage==='main' && r && !r.sub && findOption(r.main) && findOption(r.main).subs.length){
+      sp.stage='sub'; sp.main=r.main; sp.sig=''; drawSpin();
+      if(sp.items.length>=2) setTimeout(spin, 380);
+      else if(sp.items.length===1) choose(sp.items[0]);
+      return;
+    }
+    var n=sp.items.length;
+    if(!n) return;
+    if(n===1){ choose(sp.items[0]); return; }
+    runSpin(choose);
+  }
   function openSpin(g, key){
     if(!(g>=0 && g<st.layout.length)) return;
+    if(sp.settle) sp.settle();
+    sp.mode='group'; sp.pid=null; sp.next=null; sp.frozen=false;
     sp.g=g; sp.half=key==='second' ? 'second' : 'first'; sp.stage='main'; sp.main=null; sp.sig=''; sp.armedReset=0;
     var r=current(), o=r && !r.sub ? findOption(r.main) : null;
     if(o && o.subs.length){ sp.stage='sub'; sp.main=r.main; }      // 큰 활동만 정해진 상태면 종류 고르기부터
@@ -435,16 +710,36 @@ function mountDoorTeams(app){
     drawSpin();
     try{ $('tm-spin-close').focus({preventScroll:true}); }catch(e){}
   }
+  function openSleep(id){
+    if(!person(id)) return;
+    if(sp.settle) sp.settle();
+    sp.mode='sleep'; sp.pid=id; sp.next=null; sp.frozen=false; sp.sig=''; sp.armedReset=0; sp.stage='main'; sp.main=null;
+    ov.classList.add('open');
+    drawSpin();
+    try{ $('tm-spin-close').focus({preventScroll:true}); }catch(e){}
+  }
   function closeSpin(){ if(sp.settle) sp.settle(); ov.classList.remove('open'); }
-  $('tm-spin-btn').addEventListener('click', spin);
+  $('tm-spin-btn').addEventListener('click', function(){
+    if(sp.mode==='sleep' && !sp.spinning && sp.next && (sp.pid in sleepInfo().drawOf)){ openSleep(sp.next); return; }
+    spin();
+  });
   $('tm-wheel').addEventListener('click', spin);
   $('tm-spin-close').addEventListener('click', closeSpin);
   ov.addEventListener('click', function(e){ if(e.target===ov) closeSpin(); });
   $('tm-unique').addEventListener('change', function(){ st.unique[sp.half]=this.checked; save(); drawSpin(); });
   $('tm-spin-reset').addEventListener('click', function(){
     if(Date.now()-sp.armedReset>=4000){ sp.armedReset=Date.now(); drawSpin(); setTimeout(function(){ if(ov.classList.contains('open')) drawSpin(); },4100); return; }
-    sp.armedReset=0; delete st.results[sp.g][sp.half]; sp.stage='main'; sp.main=null; sp.sig='';
+    sp.armedReset=0;
+    if(sp.mode==='sleep'){ st.sleep.draws=st.sleep.draws.filter(function(d){ return d.id!==sp.pid; }); sp.frozen=false; }
+    else { delete st.results[sp.g][sp.half]; sp.stage='main'; sp.main=null; }
+    sp.sig='';
     save(); render(); drawSpin();
+  });
+  $('tm-spin-skip').addEventListener('click', function(){         // 안 자고 가는 사람은 잠자리에서 뺀다(자리판에서 다시 넣을 수 있다)
+    if(sp.mode!=='sleep' || sp.spinning || !person(sp.pid)) return;
+    if(st.sleep.out.indexOf(sp.pid)<0) st.sleep.out.push(sp.pid);
+    st.sleep.draws=st.sleep.draws.filter(function(d){ return d.id!==sp.pid; });
+    save(); render(); closeSpin();
   });
 
   /* ---------- 편집 창 ---------- */
@@ -452,6 +747,7 @@ function mountDoorTeams(app){
   function openEdit(){
     $('tm-in-people').value=st.people.map(function(p){ return p.name; }).join('\n');
     $('tm-in-layout').value=st.layout.join('/');
+    $('tm-in-spots').value=st.sleep.spots;
     $('tm-in-name1').value=st.halves[0].name; $('tm-in-opt1').value=st.halves[0].options;
     $('tm-in-name2').value=st.halves[1].name; $('tm-in-opt2').value=st.halves[1].options;
     $('tm-edit-error').hidden=true;
@@ -464,6 +760,7 @@ function mountDoorTeams(app){
     if(act==='cancel'){ closeEdit(); return; }
     if(act==='reset'){
       $('tm-in-people').value=DEFAULT.people.join('\n'); $('tm-in-layout').value=DEFAULT.layout.join('/');
+      $('tm-in-spots').value=DEFAULT.spots;
       $('tm-in-name1').value=DEFAULT.halves[0].name; $('tm-in-opt1').value=DEFAULT.halves[0].options;
       $('tm-in-name2').value=DEFAULT.halves[1].name; $('tm-in-opt2').value=DEFAULT.halves[1].options;
       err.hidden=true; return;
@@ -475,11 +772,12 @@ function mountDoorTeams(app){
     }
     if(act!=='save') return;
     var names=uniqueNames(splitNames($('tm-in-people').value)), layout=parseLayout($('tm-in-layout').value);
-    var o1=$('tm-in-opt1').value, o2=$('tm-in-opt2').value;
+    var o1=$('tm-in-opt1').value, o2=$('tm-in-opt2').value, spots=$('tm-in-spots').value;
     var problem = !names.length ? '명단을 한 명 이상 적어 주세요.' : !layout.length ? '조 구성을 3/3/4/4처럼 적어 주세요.' :
-      (!parseOptions(o1).length || !parseOptions(o2).length) ? '활동을 하나 이상 적어 주세요.' : '';
+      (!parseOptions(o1).length || !parseOptions(o2).length) ? '활동을 하나 이상 적어 주세요.' :
+      !parseSpots(spots).length ? '잠자리를 한 곳 이상 적어 주세요.' : '';
     if(problem){ err.textContent=problem; err.hidden=false; return; }
-    // 이름이 같은 사람은 그대로 두어 조 배정을 지킨다
+    // 이름이 같은 사람은 그대로 두어 조 배정과 잠자리 결과를 지킨다
     var byName=Object.create(null);
     st.people.forEach(function(p){ if(!byName[p.name]) byName[p.name]=p; });
     st.people=names.map(function(nm){ return byName[nm] ? {id:byName[nm].id, name:nm} : {id:newId(), name:nm}; });
@@ -488,6 +786,8 @@ function mountDoorTeams(app){
     if(layout.join(',')!==st.layout.join(',')) setLayout(layout);
     st.halves[0].name=$('tm-in-name1').value.trim().slice(0,20) || DEFAULT.halves[0].name; st.halves[0].options=o1.slice(0,2000);
     st.halves[1].name=$('tm-in-name2').value.trim().slice(0,20) || DEFAULT.halves[1].name; st.halves[1].options=o2.slice(0,2000);
+    st.sleep.spots=spots.slice(0,1000);
+    validateSleep();
     save(); render(); closeEdit();
   });
   [ov, ed].forEach(function(box){
@@ -502,7 +802,6 @@ function mountDoorTeams(app){
     if(ov.classList.contains('open') && !sp.spinning && idle>150000) closeSpin();
     if(ed.classList.contains('open') && idle>300000) closeEdit();
   }, 5000);
-
   // 다른 화면으로 넘어가면(자동 복귀 포함) 열려 있던 창과 끌던 이름을 정리한다
   if('IntersectionObserver' in window){
     new IntersectionObserver(function(entries){

@@ -43,7 +43,12 @@ html[data-theme="dark"] #pteam, html[data-theme="dark"] .tm-ov, html[data-theme=
 html.tm-dragging, html.tm-dragging * { cursor: grabbing !important; -webkit-user-select: none !important; user-select: none !important }
 
 /* 위쪽: 제목, 조 구성, 버튼 */
-.tm-top, .tm-bar, .tm-pool, .tm-groups { width: 100%; max-width: 1480px; margin-inline: auto }
+.tm-top, .tm-bar, .tm-pool, .tm-groups, .tm-board { width: 100%; max-width: 1480px; margin-inline: auto }
+.tm-tabs { display: inline-flex; flex: none; gap: 3px; padding: 3px; border: 1px solid var(--rule); border-radius: 30px; background: var(--paper) }
+.tm-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: .42em; min-height: 42px; padding: .45em .95em; border: 0; border-radius: 30px; background: transparent; color: var(--quiet); font-size: .91em; font-weight: 680; white-space: nowrap }
+.tm-tabs button[aria-selected="true"] { background: var(--action); color: var(--action-ink) }
+.tm-tabs svg { width: 1.15em; height: 1.15em; flex: none }
+.tm-view { display: flex; flex-direction: column; gap: clamp(8px, 1.3vh, 16px); flex: 1 0 auto; min-width: 0 }
 .tm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none }
 .tm-top h2 { margin: 0; color: var(--ink); font-size: clamp(24px, 3.3vw, 43px); font-weight: 760; letter-spacing: -.075em; line-height: 1.2 }
 .tm-layouts { display: inline-flex; flex: none; gap: 3px; padding: 3px; border: 1px solid var(--rule); border-radius: 30px; background: var(--paper) }
@@ -86,6 +91,17 @@ html.tm-dragging, html.tm-dragging * { cursor: grabbing !important; -webkit-user
 .tm-act span { font-weight: 740; letter-spacing: -.03em; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere }
 .tm-act.empty span { color: var(--quiet); font-weight: 620 }
 
+/* 잠자리 자리판 */
+.tm-board { display: grid; gap: clamp(6px, .9vh, 10px) }
+.tm-spot { display: grid; grid-template-columns: 3.3em minmax(6.5em, 9.5em) minmax(0, 1fr); align-items: center; gap: .75em; min-width: 0; padding: .5em .8em; border: 1px solid var(--rule); border-radius: clamp(14px, 1.6vw, 22px); background: var(--paper) }
+.tm-rank { display: grid; place-items: center; height: 2.2em; border-radius: 999px; font-size: .86em; font-weight: 780; letter-spacing: -.03em; white-space: nowrap; box-shadow: inset 0 0 0 1px rgba(36,47,36,.18) }
+.tm-spot-name { display: grid; min-width: 0 }
+.tm-spot-name b { font-size: 1.05em; font-weight: 760; letter-spacing: -.04em; line-height: 1.25; word-break: keep-all }
+.tm-spot-name small { color: var(--quiet); font-size: .8em; font-weight: 620 }
+#tm-sleep .tm-chip { touch-action: manipulation }
+.tm-chip.tm-out { opacity: .6; text-decoration: line-through }
+.tm-out-head { margin-top: .55em }
+
 /* 조별 룰렛 창 */
 .tm-ov { position: fixed; inset: 0; z-index: 60; display: none; align-items: center; justify-content: center; padding: clamp(10px, 2.2vw, 30px); background: rgba(9, 16, 12, .58); color: var(--ink); font-size: clamp(15px, 1.4vw, 19px); line-height: 1.42; -webkit-user-select: none; user-select: none }
 .tm-ov.open { display: flex }
@@ -94,6 +110,12 @@ html.tm-dragging, html.tm-dragging * { cursor: grabbing !important; -webkit-user
 .tm-ov.second .tm-spin-sheet { --felt: #353f63; --felt-edge: #222a47; --stud: #c7bf9f }
 html[data-theme="dark"] .tm-spin-sheet { --felt: #203e31; --felt-edge: #142a24 }
 html[data-theme="dark"] .tm-ov.second .tm-spin-sheet { --felt: #2b3352; --felt-edge: #1b2138 }
+.tm-ov.sleep .tm-spin-sheet { --felt: #3a3157; --felt-edge: #231c3b; --stud: #d8c99b }
+html[data-theme="dark"] .tm-ov.sleep .tm-spin-sheet { --felt: #2f2849; --felt-edge: #1b1630 }
+.tm-ov.sleep .tm-toggle { display: none }
+.tm-ic-sleep { display: none }
+.tm-ov.sleep .tm-ic-team { display: none }
+.tm-ov.sleep .tm-ic-sleep { display: inline }
 .tm-stage {
   position: relative; isolation: isolate; display: grid; place-items: center; overflow: hidden; min-width: 0; min-height: 0;
   border: 1px solid var(--felt-edge); border-radius: clamp(16px, 1.8vw, 27px);
@@ -169,6 +191,8 @@ html[data-theme="dark"] .tm-ov.second .tm-spin-sheet { --felt: #2b3352; --felt-e
 @media (max-width: 640px) {
   .tm-two { grid-template-columns: minmax(0, 1fr) }
   .tm-top { flex-wrap: wrap }
+  .tm-spot { grid-template-columns: 3em minmax(0, 1fr); }
+  .tm-spot .tm-chips { grid-column: 1 / -1 }
 }
 @media (max-height: 490px) and (orientation: landscape) {
   #pteam { padding-block: 5px; gap: 6px }
