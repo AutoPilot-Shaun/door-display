@@ -319,6 +319,7 @@ html[data-theme="dark"] .hero[data-weather="snow"] { --scene: var(--snow-night-a
 </style>
 <link rel="stylesheet" href="food-pantry.css">
 <link rel="stylesheet" href="roulette.css?v=4">
+<link rel="stylesheet" href="team.css?v=1">
 </head>
 <body>
 
@@ -357,6 +358,12 @@ html[data-theme="dark"] .hero[data-weather="snow"] { --scene: var(--snow-night-a
       <div class="fd-filters" id="fdfilters" role="group" aria-label="보관 장소별 보기"></div>
       <div id="fdlist"></div>
     </div>
+  </section>
+  <section class="page" id="pteam" aria-labelledby="tm-heading">
+    <div class="tm-top"><h2 id="tm-heading">조 짜기</h2><div class="tm-layouts" id="tm-layouts" role="group" aria-label="조 구성"></div></div>
+    <div class="tm-bar"><p class="tm-status" id="tm-status" aria-live="polite"></p><button type="button" class="tm-btn pri" id="tm-fill">남은 사람 채우기</button><button type="button" class="tm-btn" id="tm-clear">모두 대기로</button><button type="button" class="tm-btn" id="tm-editbtn">명단·활동 편집</button></div>
+    <div class="tm-pool" id="tm-pool" data-drop="-1" role="group" aria-label="대기"></div>
+    <div class="tm-groups" id="tm-groups"></div>
   </section>
   <section class="page rl-scroll" id="proul" aria-labelledby="rl-heading">
     <div class="rl-top"><h2 id="rl-heading">오늘의 룰렛</h2><div class="rl-tabs" role="tablist" aria-label="룰렛 종류"><button type="button" role="tab" aria-controls="rl-menu" id="rl-menu-tab" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M17 13h3V3c-3 1-4 5-4 8v2zM20 13v8"/></svg>메뉴</button><button type="button" role="tab" aria-controls="rl-place" id="rl-place-tab" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5c4-1 7 0 9 2 2-2 5-3 9-2v14c-4-1-7 0-9 2-2-2-5-3-9-2zM12 7v14"/></svg>공부 장소</button><button type="button" role="tab" aria-controls="rl-diner" id="rl-diner-tab" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5h17a8.5 7 0 0 1-17 0z"/><path d="M9.5 20.5h5"/><path d="M8.6 3.6c-1 1.2 1 2.3 0 3.6M12 3.1c-1 1.2 1 2.3 0 3.6M15.4 3.6c-1 1.2 1 2.3 0 3.6"/></svg>식당</button></div></div>
@@ -486,7 +493,7 @@ html[data-theme="dark"] .hero[data-weather="snow"] { --scene: var(--snow-night-a
 </main>
 
 <footer>
-  <div class="source-line"><div class="src" id="src">날씨·대기질 Open-Meteo</div><nav class="pages-nav" id="dots" aria-label="화면 선택"><button type="button" data-page="0" aria-controls="pvideo" aria-label="동영상"><i></i></button><button type="button" data-page="1" aria-controls="pfood" aria-label="먹거리"><i></i></button><button type="button" data-page="2" aria-controls="proul" aria-label="룰렛"><i></i></button><button type="button" data-page="3" aria-controls="p1" aria-label="날씨" class="on" aria-current="page"><i></i></button><button type="button" data-page="4" aria-controls="pmap" aria-label="먼지 지도"><i></i></button><button type="button" data-page="5" aria-controls="p2" aria-label="환율·뉴스"><i></i></button></nav><div class="upd" id="upd"></div></div>
+  <div class="source-line"><div class="src" id="src">날씨·대기질 Open-Meteo</div><nav class="pages-nav" id="dots" aria-label="화면 선택"><button type="button" data-page="0" aria-controls="pvideo" aria-label="동영상"><i></i></button><button type="button" data-page="1" aria-controls="pfood" aria-label="먹거리"><i></i></button><button type="button" data-page="2" aria-controls="pteam" aria-label="조 짜기"><i></i></button><button type="button" data-page="3" aria-controls="proul" aria-label="룰렛"><i></i></button><button type="button" data-page="4" aria-controls="p1" aria-label="날씨" class="on" aria-current="page"><i></i></button><button type="button" data-page="5" aria-controls="pmap" aria-label="먼지 지도"><i></i></button><button type="button" data-page="6" aria-controls="p2" aria-label="환율·뉴스"><i></i></button></nav><div class="upd" id="upd"></div></div>
 </footer>
 
 <div class="fd-ov" id="fdov" role="dialog" aria-modal="true" aria-labelledby="fdname">
@@ -525,6 +532,40 @@ html[data-theme="dark"] .hero[data-weather="snow"] { --scene: var(--snow-night-a
       <button class="fd-action only-edit" id="fdcancel" type="button">취소</button>
       <button class="fd-action primary only-edit" id="fdsave" type="submit" form="fdform">저장</button>
     </div>
+  </div>
+</div>
+<div class="tm-ov" id="tm-spin" role="dialog" aria-modal="true" aria-labelledby="tm-spin-group" data-noptr>
+  <div class="tm-sheet tm-spin-sheet">
+    <div class="tm-stage"><button type="button" class="tm-wheel" id="tm-wheel" aria-label="룰렛 돌리기"><svg class="tm-instrument" viewBox="-120 -120 240 240" aria-hidden="true">
+      <circle class="tm-bezel" r="108"/><circle class="tm-dashes" r="104" pathLength="120" stroke-dasharray=".5 1.5" transform="rotate(-90)"/>
+      <circle class="tm-bed" r="100"/><g class="tm-disc" id="tm-disc"></g><circle class="tm-inner-rim" r="100"/>
+      <circle class="tm-center-shadow" cy="1.5" r="15.4"/><circle class="tm-center" r="14.5"/><circle class="tm-center-line" r="11.6"/>
+      <g transform="translate(-6.8 -6.8) scale(.565)" fill="none" stroke="#49391f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.2" r="3.2"/><path d="M3.4 19.2c.6-3.4 2.8-5.3 5.6-5.3s5 1.9 5.6 5.3"/><circle cx="16.6" cy="9.4" r="2.5"/><path d="M15.6 14.1c2.6-.3 4.5 1.3 5.1 4.5"/></g>
+      <path class="tm-pointer" d="M-6.5 -114 Q-7.4 -116 0 -116 Q7.4 -116 6.5 -114 L1 -95 Q0 -92 -1 -95Z"/></svg></button></div>
+    <div class="tm-side">
+      <div class="tm-side-head"><div><p class="tm-eyebrow" id="tm-spin-half"></p><h3 id="tm-spin-group"></h3><p class="tm-members" id="tm-spin-members"></p></div><button type="button" class="tm-btn" id="tm-spin-close">닫기</button></div>
+      <div class="tm-result" aria-live="polite"><p class="tm-sub" id="tm-spin-sub"></p><p class="tm-title" id="tm-spin-title"></p><p class="tm-detail" id="tm-spin-detail"></p></div>
+      <button type="button" class="tm-spin" id="tm-spin-btn"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 9a8 8 0 1 0 0 6M20 3v6h-6"/></svg><span>룰렛 돌리기</span></button>
+      <label class="tm-toggle"><input type="checkbox" id="tm-unique">다른 조와 겹치지 않게</label>
+      <ul class="tm-list" id="tm-spin-list" aria-label="후보"></ul>
+      <button type="button" class="tm-link" id="tm-spin-reset" hidden>이 조 결과 지우기</button>
+    </div>
+  </div>
+</div>
+<div class="tm-ov" id="tm-edit" role="dialog" aria-modal="true" aria-labelledby="tm-edit-h" data-noptr>
+  <div class="tm-sheet tm-edit-sheet">
+    <h3 id="tm-edit-h">명단·활동 편집</h3>
+    <div class="tm-two">
+      <label class="tm-field">명단<small>띄어쓰기·쉼표·줄바꿈으로 나눠요. 같은 이름은 뒤에 (2)가 붙어요.</small><textarea id="tm-in-people" rows="6" autocomplete="off" spellcheck="false"></textarea></label>
+      <div class="tm-field"><label class="tm-field" for="tm-in-layout">조 구성<small>예: 3/3/4/4, 5/5/4</small></label><input id="tm-in-layout" inputmode="numeric" autocomplete="off"><p class="tm-help">이름을 지우거나 더해도 나머지 사람의 조는 그대로예요. 조 수가 줄면 없어진 조의 사람은 대기로 돌아가요.</p></div>
+    </div>
+    <div class="tm-two">
+      <div class="tm-field"><label class="tm-field" for="tm-in-name1">전반 이름</label><input id="tm-in-name1" autocomplete="off"><textarea id="tm-in-opt1" rows="5" aria-label="전반 활동" spellcheck="false"></textarea></div>
+      <div class="tm-field"><label class="tm-field" for="tm-in-name2">후반 이름</label><input id="tm-in-name2" autocomplete="off"><textarea id="tm-in-opt2" rows="5" aria-label="후반 활동" spellcheck="false"></textarea></div>
+    </div>
+    <p class="tm-help">한 줄에 활동 하나. 컴퓨터게임(3인)처럼 적으면 3명 이하 조에만 나오고, 보드게임(루핑루이/세트)처럼 적으면 보드게임이 나온 뒤 종류를 한 번 더 돌려요.</p>
+    <p class="tm-warn" id="tm-edit-error" hidden></p>
+    <div class="tm-row"><button type="button" class="tm-btn" data-act="reset">처음 값으로</button><button type="button" class="tm-btn" data-act="results">룰렛 결과 모두 지우기</button><span class="tm-gap"></span><button type="button" class="tm-btn" data-act="cancel">취소</button><button type="button" class="tm-btn pri" data-act="save">저장</button></div>
   </div>
 </div>
 <div class="dimmer" id="dimmer"></div>
@@ -580,6 +621,7 @@ html[data-theme="dark"] .hero[data-weather="snow"] { --scene: var(--snow-night-a
 </div>
 
 <script src="roulette.js?v=4"></script>
+<script src="team.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -793,7 +835,7 @@ var weatherScene = (function(){
   }
   function sync(){
     if(!context) return;
-    var active = !!profiles[effect] && !document.hidden && (!pager || page()===3)
+    var active = !!profiles[effect] && !document.hidden && (!pager || page()===HOME)
       && !document.body.classList.contains('dim') && !$('sheet').classList.contains('open');
     if(!active || reducedMotion.matches){
       stop();
@@ -1519,7 +1561,7 @@ function go(i){ pager.scrollTo({left:i*pager.clientWidth, behavior:window.matchM
 function jump(i){ var sb=pager.style.scrollBehavior; pager.style.scrollBehavior='auto'; pager.scrollLeft=i*pager.clientWidth; pager.style.scrollBehavior=sb; }
 function syncDots(){ var p=page(); weatherScene.sync(); Array.prototype.forEach.call($('dots').children,function(el,i){ el.classList.toggle('on', i===p); if(i===p) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current'); }); }
 pager.addEventListener('scroll', function(){ syncDots(); syncMap(); syncVideo(); }, {passive:true});
-var PAGES = 6, VIDEO_PAGE = 0, HOME = 3, MAP_PAGE = 4;      // 동영상(0) · 먹거리(1) · 룰렛(2) ← 날씨(3) → 먼지 지도(4) → 환율·뉴스(5)
+var PAGES = 7, VIDEO_PAGE = 0, HOME = 4, MAP_PAGE = 5;      // 동영상(0) · 먹거리(1) · 조 짜기(2) · 룰렛(3) ← 날씨(4) → 먼지 지도(5) → 환율·뉴스(6)
 /* 2쪽 지도: 그 화면을 보고 있을 때만 불러오고, 떠나면 20초 뒤 내려서 발열과 전력 소모를 줄인다 */
 var mapOn=false, mapTimer=null, mapTouchAt=0;
 function mapUrl(){ return 'https://earth.nullschool.net/#current/particulates/surface/level/overlay=pm2.5/orthographic='+(cfg.lon-360).toFixed(2)+','+cfg.lat.toFixed(2)+',6500/loc='+cfg.lon.toFixed(3)+','+cfg.lat.toFixed(3); }
@@ -1550,7 +1592,7 @@ $('dots').addEventListener('click', function(e){
   var button=e.target.closest('button[data-page]');
   if(button) go(Number(button.dataset.page));
 });
-window.addEventListener('keydown', function(e){ if($('sheet').classList.contains('open') || fdOpen() || vdIsFull()) return; if(e.key==='ArrowRight') go(Math.min(PAGES-1,page()+1)); if(e.key==='ArrowLeft') go(Math.max(0,page()-1)); });
+window.addEventListener('keydown', function(e){ if($('sheet').classList.contains('open') || fdOpen() || vdIsFull() || (teamApi && teamApi.isOpen())) return; if(e.key==='ArrowRight') go(Math.min(PAGES-1,page()+1)); if(e.key==='ArrowLeft') go(Math.max(0,page()-1)); });
 window.addEventListener('resize', function(){ var p=page(); pager.scrollTo({left:p*pager.clientWidth}); });
 // 처음 열면 날씨 화면에서 시작한다(왼쪽에 먹거리, 오른쪽에 먼지 지도)
 var pagerTouched=false; pager.addEventListener('touchstart', function(){ pagerTouched=true; }, {passive:true});
@@ -1879,6 +1921,10 @@ window.addEventListener('keydown', function(e){ if(!vdIsFull()) return; if(e.key
 vdFit();
 vdGet(vdShow);
 
+/* 조 짜기: 파일(team.js)을 못 받아도 나머지 화면은 계속 돌아가게 감싼다 */
+var teamApi = null;
+try{ teamApi = mountDoorTeams({ store: store, escape: esc, lastTouch: function(){ return lastTouch; } }); }catch(e){}
+
 /* 먹거리와 룰렛은 같은 재고를 사용한다. 룰렛 파일(roulette.js)을 못 받아도 나머지 화면은 계속 돌아가게 감싼다 */
 var refreshRouletteMenu = function(){};
 try{
@@ -1982,7 +2028,7 @@ function hardReload(){
   var hide=function(){ ptr.classList.remove('drag'); ptr.style.transform=''; };
   window.addEventListener('touchstart', function(e){
     start=null; pulled=0;
-    if(reloading || e.touches.length!==1 || $('sheet').classList.contains('open') || fdOpen() || vdIsFull()) return;
+    if(reloading || e.touches.length!==1 || $('sheet').classList.contains('open') || fdOpen() || vdIsFull() || (e.target.closest && e.target.closest('[data-noptr]'))) return;      // 이름을 끌거나 조 창을 띄운 동안은 제외
     for(var sc=e.target; sc && sc.nodeType===1; sc=sc.parentElement){ if(sc.scrollTop>0) return; }      // 목록·룰렛을 내려 본 상태(겹친 스크롤 포함)에서는 당겨도 새로고침하지 않는다
     start={x:e.touches[0].clientX, y:e.touches[0].clientY, ok:null};
   }, {passive:true});
