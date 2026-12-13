@@ -1,10 +1,12 @@
-/* 와이파이 QR 화면: 와이파이 이름·비밀번호로 QR을 만들거나, 휴대폰에서 캡처한 QR 사진을 골라 크게 보여 준다.
-   QR에는 와이파이 비밀번호가 들어 있으므로 내용은 이 기기의 localStorage('door.qr')에만 저장하고 어디에도 보내지 않는다. */
+/* 와이파이 QR 화면: 사이트에 올린 QR 사진(wifi-qr.png)을 크게 보여 준다.
+   아이패드에서 이름·비밀번호로 만들거나 다른 QR 사진을 고르면 그것을 대신 보여 주고,
+   그 내용은 이 기기의 localStorage('door.qr')에만 저장해 어디에도 보내지 않는다. */
 function mountDoorQr(app){
   'use strict';
   var $ = function(id){ return document.getElementById(id); };
   var KEY = 'door.qr', root = $('pqr');
-  var editing = false, picking = 0, processing = false, reveal = 0, armedClear = 0, drawnFor = null;
+  var SITE_QR = {img:'wifi-qr.png?v=1', title:'CH'};      // 사이트에 올린 기본 QR(사진이 없으면 넣기 화면)
+  var editing = false, picking = 0, processing = false, reveal = 0, armedClear = 0, drawnFor = null, siteOk = true;
   var SEC = {WPA:'WPA 보안', WPA2:'WPA2 보안', WPA3:'WPA3 보안', SAE:'WPA3 보안', WEP:'WEP 보안', NOPASS:'비밀번호 없음', '':'비밀번호 없음'};
 
   /* ---------- QR 만들기: QR 표준(ISO/IEC 18004)의 바이트 모드를 따른 작은 구현 ---------- */
@@ -218,6 +220,7 @@ function mountDoorQr(app){
       '<rect width="' + size + '" height="' + size + '" fill="#fff"/><path d="' + d.join('') + '" fill="#111"/></svg>';
   }
   function describe(){
+    if(!st.text && !st.img) return {kind:'와이파이', title:SITE_QR.title, hint:'휴대폰 카메라로 QR을 비추면 바로 연결돼요', meta:'', pass:null};
     if(st.img) return {kind:'와이파이', title:'와이파이 연결', hint:'휴대폰 카메라로 QR을 비추면 연결돼요', meta:'고른 사진을 그대로 보여 주고 있어요', pass:null};
     var w = parseWifi(st.text);
     if(w){
@@ -232,18 +235,21 @@ function mountDoorQr(app){
   }
   function status(msg, warn){ var el = $('qr-status'); el.textContent = msg || ''; el.classList.toggle('warn', !!warn); }
   function render(){
-    var has = !!(st.text || st.img), setup = !has || editing, now = Date.now();
+    var local = !!(st.text || st.img), has = local || siteOk, setup = !has || editing, now = Date.now();
     $('qr-show').hidden = setup; $('qr-setup').hidden = !setup;
-    $('qr-cancel').hidden = !has; $('qr-clear').hidden = !has;
+    $('qr-cancel').hidden = !has; $('qr-clear').hidden = !local;
     $('qr-clear').textContent = now - armedClear < 4000 ? '한 번 더 누르면 지워져요' : 'QR 지우기';
     $('qr-clear').classList.toggle('armed', now - armedClear < 4000);
     $('qr-setup-title').textContent = has ? 'QR 바꾸기' : '와이파이 QR 넣기';
     if(!has) return;
     var d = describe(), show = !!d.pass && now < reveal, card = $('qr-card');
-    if(drawnFor !== (st.img || st.text)){
-      var html = st.img ? '<img class="qr-img" alt="QR 코드" src="' + st.img + '">' : svgFor(st.text);
+    var key = local ? (st.img || st.text) : 'site';
+    if(drawnFor !== key){
+      var html = !local ? '<img class="qr-img" alt="와이파이 QR 코드" src="' + SITE_QR.img + '">' : st.img ? '<img class="qr-img" alt="QR 코드" src="' + st.img + '">' : svgFor(st.text);
       card.innerHTML = html || '<p class="qr-fail">QR을 그리지 못했어요</p>';
-      drawnFor = st.img || st.text;
+      drawnFor = key;
+      var im = !local && card.querySelector('img');
+      if(im) im.onerror = function(){ siteOk = false; drawnFor = null; render(); };     // 사이트 사진을 못 받으면 넣기 화면
     }
     $('qr-kind').textContent = d.kind; $('qr-title').textContent = d.title; $('qr-hint').textContent = d.hint;
     $('qr-meta').textContent = show ? '비밀번호: ' + d.pass : d.meta;
@@ -297,7 +303,7 @@ function mountDoorQr(app){
   $('qr-cancel').addEventListener('click', function(){ editing = false; clearForm(); status(''); render(); });
   $('qr-clear').addEventListener('click', function(){
     if(Date.now() - armedClear >= 4000){ armedClear = Date.now(); render(); setTimeout(render, 4100); return; }
-    armedClear = 0; save({v:1}); editing = false; drawnFor = null; clearForm(); render(); status('QR을 지웠어요.');
+    armedClear = 0; save({v:1}); editing = false; drawnFor = null; clearForm(); render(); status(siteOk ? '아이패드에 넣은 QR을 지우고 사이트의 QR로 돌아왔어요.' : 'QR을 지웠어요.');
   });
   $('qr-pass').addEventListener('click', function(){
     reveal = Date.now() < reveal ? 0 : Date.now() + 20000;           // 20초 뒤 다시 숨긴다
@@ -319,6 +325,7 @@ function mountDoorQr(app){
   render();
   return {
     busy: function(){            // 사진을 고르는 중, 칸에 입력하는 중에는 날씨 화면으로 돌아가지 않는다
+      if(!editing && (st.text || st.img || siteOk) && !processing) return false;
       var a = document.activeElement;
       return processing || (picking && Date.now() - picking < 180000) || !!(a && root.contains(a) && /^(INPUT|SELECT)$/.test(a.tagName));
     },
