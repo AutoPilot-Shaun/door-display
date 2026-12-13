@@ -238,7 +238,7 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
 </style>
 <link rel="stylesheet" href="food-pantry.css">
 <link rel="stylesheet" href="roulette.css?v=4">
-<link rel="stylesheet" href="team.css?v=2">
+<link rel="stylesheet" href="team.css?v=3">
 <link rel="stylesheet" href="qr.css?v=1">
 </head>
 <body>
@@ -305,12 +305,12 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
   <section class="page" id="pteam" aria-labelledby="tm-heading">
     <div class="tm-top"><h2 id="tm-heading">조 짜기</h2><div class="tm-tabs" role="tablist" aria-label="조 짜기 화면"><button type="button" role="tab" id="tm-team-tab" aria-controls="tm-team" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.2" r="3.2"/><path d="M3.4 19.2c.6-3.4 2.8-5.3 5.6-5.3s5 1.9 5.6 5.3"/><circle cx="16.6" cy="9.4" r="2.5"/><path d="M15.6 14.1c2.6-.3 4.5 1.3 5.1 4.5"/></svg>조 짜기</button><button type="button" role="tab" id="tm-sleep-tab" aria-controls="tm-sleep" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6z"/></svg>잠자리</button></div></div>
     <div class="tm-view" id="tm-team" role="tabpanel" aria-labelledby="tm-team-tab">
-      <div class="tm-bar"><div class="tm-layouts" id="tm-layouts" role="group" aria-label="조 구성"></div><p class="tm-status" id="tm-status" aria-live="polite"></p><button type="button" class="tm-btn pri" id="tm-fill">남은 사람 채우기</button><button type="button" class="tm-btn" id="tm-clear">모두 대기로</button><button type="button" class="tm-btn" id="tm-editbtn">명단·활동 편집</button></div>
+      <div class="tm-bar"><div class="tm-layouts" id="tm-layouts" role="group" aria-label="조 구성"></div><p class="tm-status" id="tm-status" aria-live="polite"></p><button type="button" class="tm-btn pri" id="tm-random">랜덤 배치</button><button type="button" class="tm-btn" id="tm-fill" hidden>남은 사람 채우기</button><button type="button" class="tm-btn" id="tm-clear">모두 대기로</button><button type="button" class="tm-btn" id="tm-ladder-btn">사다리타기</button><button type="button" class="tm-btn" id="tm-editbtn">편집</button></div>
       <div class="tm-pool" id="tm-pool" data-drop="-1" role="group" aria-label="대기"></div>
       <div class="tm-groups" id="tm-groups"></div>
     </div>
     <div class="tm-view" id="tm-sleep" role="tabpanel" aria-labelledby="tm-sleep-tab" hidden>
-      <div class="tm-bar"><p class="tm-status" id="tm-sleep-status" aria-live="polite"></p><button type="button" class="tm-btn pri" id="tm-sleep-next">한 명씩 돌리기</button><button type="button" class="tm-btn" id="tm-sleep-all">남은 사람 한 번에</button><button type="button" class="tm-btn" id="tm-sleep-reset">다시 하기</button><button type="button" class="tm-btn" id="tm-sleep-edit">자리 편집</button></div>
+      <div class="tm-bar"><p class="tm-status" id="tm-sleep-status" aria-live="polite"></p><button type="button" class="tm-btn pri" id="tm-sleep-next">한 명씩 돌리기</button><button type="button" class="tm-btn" id="tm-sleep-ladder">사다리로 뽑기</button><button type="button" class="tm-btn" id="tm-sleep-all">남은 사람 한 번에</button><button type="button" class="tm-btn" id="tm-sleep-reset">다시 하기</button><button type="button" class="tm-btn" id="tm-sleep-edit">자리 편집</button></div>
       <div class="tm-board" id="tm-board" aria-label="잠자리 자리판"></div>
       <div class="tm-pool" id="tm-sleep-pool" role="group" aria-label="아직 안 뽑은 사람"></div>
     </div>
@@ -500,6 +500,14 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
     </div>
   </div>
 </div>
+<div class="tm-ov" id="tm-ladder" role="dialog" aria-modal="true" aria-labelledby="tm-ld-title" data-noptr>
+  <div class="tm-sheet tm-ld-sheet">
+    <div class="tm-ld-head"><div><p class="tm-eyebrow">사다리타기</p><h3 id="tm-ld-title"></h3></div><div class="tm-layouts" id="tm-ld-halves" role="group" aria-label="전반·후반"></div><button type="button" class="tm-btn" id="tm-ld-close">닫기</button></div>
+    <p class="tm-ld-hint" id="tm-ld-hint" role="status" aria-live="polite"></p>
+    <div class="tm-ld-board" id="tm-ld-board"><div class="tm-ld-tops" id="tm-ld-tops"></div><div class="tm-ld-lines" id="tm-ld-lines"></div><div class="tm-ld-bottoms" id="tm-ld-bottoms"></div></div>
+    <div class="tm-row"><button type="button" class="tm-btn pri" id="tm-ld-all">모두 보기</button><button type="button" class="tm-btn" id="tm-ld-new">새 사다리</button></div>
+  </div>
+</div>
 <div class="tm-ov" id="tm-edit" role="dialog" aria-modal="true" aria-labelledby="tm-edit-h" data-noptr>
   <div class="tm-sheet tm-edit-sheet">
     <h3 id="tm-edit-h">명단·활동·잠자리 편집</h3>
@@ -570,7 +578,7 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
 </div>
 
 <script src="roulette.js?v=4"></script>
-<script src="team.js?v=2"></script>
+<script src="team.js?v=3"></script>
 <script src="qr.js?v=2"></script>
 <script>
 (function(){
