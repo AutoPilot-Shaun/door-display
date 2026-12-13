@@ -239,6 +239,7 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
 <link rel="stylesheet" href="food-pantry.css">
 <link rel="stylesheet" href="roulette.css?v=4">
 <link rel="stylesheet" href="team.css?v=2">
+<link rel="stylesheet" href="qr.css?v=1">
 </head>
 <body>
 
@@ -265,6 +266,29 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
       <button type="button" class="vd-btn pri vd-play" id="vdplay" hidden>눌러서 재생</button>
       <div class="vd-bar" id="vdbar"><button type="button" class="vd-btn pri" id="vdfull">전체화면</button><button type="button" class="vd-btn" id="vdfit">꽉 채우기</button><button type="button" class="vd-btn" id="vdsound">소리 켜기</button><button type="button" class="vd-btn" id="vdchange">동영상 바꾸기</button><button type="button" class="vd-btn" id="vdremove">지우기</button></div>
       <input type="file" id="vdfile" accept="video/*" hidden>
+    </div>
+  </section>
+  <section class="page" id="pqr" aria-labelledby="qr-title">
+    <div class="qr-show" id="qr-show" hidden>
+      <div class="qr-top"><p class="qr-eyebrow" id="qr-kind">와이파이</p><h2 class="qr-title" id="qr-title">와이파이 연결</h2></div>
+      <div class="qr-card" id="qr-card"></div>
+      <div class="qr-bottom"><p class="qr-hint" id="qr-hint"></p><p class="qr-meta" id="qr-meta"></p>
+        <div class="qr-actions"><button type="button" class="qr-btn" id="qr-pass" hidden>비밀번호 보기</button><button type="button" class="qr-btn" id="qr-change">바꾸기</button></div></div>
+    </div>
+    <div class="qr-setup" id="qr-setup">
+      <div><p class="qr-eyebrow">와이파이</p><h2 class="qr-title" id="qr-setup-title">와이파이 QR 넣기</h2>
+        <p class="qr-note">손님이 휴대폰 카메라로 이 화면의 QR을 비추면 바로 와이파이에 연결돼요. QR에는 비밀번호가 들어 있어서 이 아이패드에만 저장되고, 사이트에는 올라가지 않아요.</p></div>
+      <div class="qr-ways">
+        <form class="qr-way" id="qr-form" autocomplete="off" novalidate><h3>이름·비밀번호로 만들기</h3><p>가장 선명하고 잘 읽혀요.</p>
+          <label class="qr-field"><span>와이파이 이름</span><input id="qr-ssid" maxlength="32" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+          <label class="qr-field"><span>비밀번호</span><input id="qr-pw" maxlength="63" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+          <label class="qr-field"><span>보안</span><select id="qr-sec"><option value="WPA">WPA·WPA2·WPA3 (대부분)</option><option value="WEP">WEP</option><option value="nopass">비밀번호 없음</option></select></label>
+          <button type="submit" class="qr-btn pri">QR 만들기</button></form>
+        <div class="qr-way"><h3>QR 사진 그대로 넣기</h3><p>휴대폰의 와이파이 공유 화면을 캡처해 아이패드로 옮긴 뒤 골라 주세요. 고른 사진을 그대로 보여 줘요.</p>
+          <label class="qr-btn pri" id="qr-pick" for="qr-file">사진 고르기</label><input type="file" id="qr-file" class="qr-file" accept="image/*"></div>
+      </div>
+      <p class="qr-status" id="qr-status" role="status" aria-live="polite"></p>
+      <div class="qr-row"><span class="qr-gap"></span><button type="button" class="qr-btn" id="qr-clear" hidden>QR 지우기</button><button type="button" class="qr-btn" id="qr-cancel" hidden>취소</button></div>
     </div>
   </section>
   <section class="page" id="pfood" aria-labelledby="fdheading">
@@ -415,7 +439,7 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
 
 <footer>
   <div class="src" id="src">날씨·대기질 Open-Meteo</div>
-  <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
   <div class="upd" id="upd"></div>
 </footer>
 
@@ -547,6 +571,7 @@ body.dim .dimmer{opacity:.72;pointer-events:auto}
 
 <script src="roulette.js?v=4"></script>
 <script src="team.js?v=2"></script>
+<script src="qr.js?v=1"></script>
 <script>
 (function(){
 'use strict';
@@ -1322,7 +1347,7 @@ function tick(){
   var hNow=d.getHours(), night = cfg.dim && (hNow>=23 || hNow<6) && Date.now()>wakeUntil && !$('sheet').classList.contains('open');
   document.body.classList.toggle('dim', !!night);
   var idle = Date.now() - Math.max(lastTouch, mapTouchAt ? mapTouchAt+3*60000 : 0);        // 지도를 조작하는 동안에는 5분쯤 더 기다린다
-  if(cfg.back>0 && page()!==HOME && page()!==VIDEO_PAGE && idle>cfg.back*1000) go(HOME);      // 동영상 화면은 계속 틀어 두는 화면이라 자동 복귀하지 않는다
+  if(cfg.back>0 && page()!==HOME && page()!==VIDEO_PAGE && !(qrApi && qrApi.busy()) && idle>cfg.back*1000) go(HOME);      // 동영상 화면은 계속 틀어 두는 화면이라, QR은 사진을 고르거나 입력하는 동안 자동 복귀하지 않는다
 }
 function renderStatus(){
   var c=cache.wx, el=$('upd');
@@ -1343,7 +1368,7 @@ function go(i){ pager.scrollTo({left:i*pager.clientWidth, behavior:'smooth'}); }
 function jump(i){ var sb=pager.style.scrollBehavior; pager.style.scrollBehavior='auto'; pager.scrollLeft=i*pager.clientWidth; pager.style.scrollBehavior=sb; }
 function syncDots(){ var p=page(); Array.prototype.forEach.call($('dots').children,function(el,i){ el.classList.toggle('on', i===p); }); }
 pager.addEventListener('scroll', function(){ syncDots(); syncMap(); syncVideo(); }, {passive:true});
-var PAGES = 7, VIDEO_PAGE = 0, HOME = 4, MAP_PAGE = 5;      // 동영상(0) · 먹거리(1) · 조 짜기(2) · 룰렛(3) ← 날씨(4) → 먼지 지도(5) → 환율·뉴스(6)
+var PAGES = 8, VIDEO_PAGE = 0, HOME = 5, MAP_PAGE = 6;      // 동영상(0) · 와이파이 QR(1) · 먹거리(2) · 조 짜기(3) · 룰렛(4) ← 날씨(5) → 먼지 지도(6) → 환율·뉴스(7)
 /* 2쪽 지도: 그 화면을 보고 있을 때만 불러오고, 떠나면 20초 뒤 내려서 발열과 전력 소모를 줄인다 */
 var mapOn=false, mapTimer=null, mapTouchAt=0;
 function mapUrl(){ return 'https://earth.nullschool.net/#current/particulates/surface/level/overlay=pm2.5/orthographic='+(cfg.lon-360).toFixed(2)+','+cfg.lat.toFixed(2)+',6500/loc='+cfg.lon.toFixed(3)+','+cfg.lat.toFixed(3); }
@@ -1699,6 +1724,10 @@ $('vdfit').addEventListener('click', function(){ vdPref.fill=!vdPref.fill; store
 window.addEventListener('keydown', function(e){ if(!vdIsFull()) return; if(e.key==='Escape'){ vdFull(false); vdCtl(false); } else if(/^Arrow|^Page|^Home$|^End$/.test(e.key)) e.preventDefault(); });      // 전체화면 중에는 뒤 화면이 키보드로 넘어가지 않게
 vdFit();
 vdGet(vdShow);
+
+/* 와이파이 QR: 파일(qr.js)을 못 받아도 나머지 화면은 계속 돌아가게 감싼다 */
+var qrApi = null;
+try{ qrApi = mountDoorQr({ store: store }); }catch(e){}
 
 /* 조 짜기·잠자리 복불복: 파일(team.js)을 못 받아도 나머지 화면은 계속 돌아가게 감싼다 */
 var teamApi = null;
